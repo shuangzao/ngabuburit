@@ -202,7 +202,7 @@ pub async fn room_detail(Params(id): Params<i64>) -> Response {
     resp(200, json!({"room": room, "members": members}))
 }
 
-pub async fn join_room(request: Request, Params(id): Params<i64>) -> Response {
+pub async fn join_room(Params(id): Params<i64>, request: Request) -> Response {
     let Some(user) = auth(&request) else {
         return resp(401, json!({"message":"Masuk dulu."}));
     };
@@ -217,7 +217,7 @@ pub async fn join_room(request: Request, Params(id): Params<i64>) -> Response {
     room_detail(Params(id)).await
 }
 
-pub async fn leave_room(request: Request, Params(id): Params<i64>) -> Response {
+pub async fn leave_room(Params(id): Params<i64>, request: Request) -> Response {
     let Some(user) = auth(&request) else {
         return resp(401, json!({"message":"Masuk dulu."}));
     };
@@ -251,7 +251,7 @@ pub async fn messages(Params(id): Params<i64>) -> Response {
     resp(200, json!({"messages": rows}))
 }
 
-pub async fn send_message(request: Request, Params(id): Params<i64>) -> Response {
+pub async fn send_message(Params(id): Params<i64>, request: Request) -> Response {
     let Some(user) = auth(&request) else {
         return resp(401, json!({"message":"Masuk dulu."}));
     };
@@ -284,7 +284,7 @@ pub async fn gifts() -> Response {
     resp(200, json!({"gifts": rows}))
 }
 
-pub async fn send_gift(request: Request, Params(id): Params<i64>) -> Response {
+pub async fn send_gift(Params(id): Params<i64>, request: Request) -> Response {
     let Some(user) = auth(&request) else {
         return resp(401, json!({"message":"Masuk dulu."}));
     };

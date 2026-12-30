@@ -19,8 +19,8 @@ jobs:
           ./gradlew assembleRelease lintRelease
       - name: Verifikasi APK
         run: |
-          APK=app/build/outputs/apk/release/app-release.apk
-          ls -l "$APK"
+          ls -l app/build/outputs/apk/release/
+          APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
           cp "$APK" ngabuburit-v0.1.0.apk
       - uses: actions/upload-artifact@v4
         with:
