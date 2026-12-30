@@ -1,0 +1,21 @@
+package com.nezha.ngabuburit.data.model
+data class User(val id: Long, val name: String, val username: String, val coins: Long, val level: Long)
+data class AuthResponse(val token: String, val user: User)
+data class MeResponse(val user: User)
+data class Host(val id: Long, val name: String, val username: String)
+data class Room(val id: Long, val title: String, val category: String, val description: String,
+    val is_live: Boolean, val created_at: String, val host: Host, val listeners: Long)
+data class RoomsResponse(val rooms: List<Room>)
+data class Member(val id: Long, val name: String, val username: String, val role: String,
+    val seat: Long?, val muted: Boolean)
+data class RoomDetailResponse(val room: Room, val members: List<Member>)
+data class ChatMessage(val id: Long, val body: String, val created_at: String, val user: Host)
+data class MessagesResponse(val messages: List<ChatMessage>)
+data class Gift(val id: Long, val name: String, val icon: String, val price: Long)
+data class GiftsResponse(val gifts: List<Gift>)
+data class GiftSendResponse(val ok: Boolean, val user: User)
+data class LoginBody(val username: String, val password: String)
+data class RegisterBody(val name: String, val username: String, val password: String)
+data class CreateRoomBody(val title: String, val category: String, val description: String)
+data class MessageBody(val body: String)
+data class GiftBody(val gift_id: Long)

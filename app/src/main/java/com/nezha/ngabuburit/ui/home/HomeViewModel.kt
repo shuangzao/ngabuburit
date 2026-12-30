@@ -1,0 +1,22 @@
+package com.nezha.ngabuburit.ui.home
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.nezha.ngabuburit.data.Repository
+import com.nezha.ngabuburit.data.model.Room
+import com.nezha.ngabuburit.ui.common.UiState
+import com.nezha.ngabuburit.ui.common.userMessage
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+@HiltViewModel class HomeViewModel @Inject constructor(private val repo: Repository) : ViewModel() {
+    private val _state = MutableStateFlow<UiState<List<Room>>>(UiState.Loading)
+    val state: StateFlow<UiState<List<Room>>> = _state
+    init { load() }
+    fun load() { viewModelScope.launch {
+        _state.value = UiState.Loading
+        _state.value = runCatching { UiState.Success(repo.rooms()) }
+            .getOrElse { UiState.Error(it.userMessage()) }
+    } }
+}

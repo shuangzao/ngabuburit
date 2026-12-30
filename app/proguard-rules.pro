@@ -1,0 +1,1 @@
+-keep class com.nezha.ngabuburit.data.model.** { *; }

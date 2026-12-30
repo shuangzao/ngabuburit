@@ -1,0 +1,337 @@
+use laravel::prelude::*;
+use rand::RngCore;
+use rusqlite::params;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+
+use crate::services::db;
+
+pub fn sha256_hex(input: &str) -> String {
+    Sha256::digest(input.as_bytes())
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+
+fn resp(status: u16, body: Value) -> Response {
+    Response::new(Json(body)).with_status(status)
+}
+
+fn body_json(request: &Request) -> Value {
+    request
+        .content()
+        .and_then(|b| serde_json::from_slice(b).ok())
+        .unwrap_or_else(|| json!({}))
+}
+
+fn auth(request: &Request) -> Option<Value> {
+    request
+        .bearer_token()
+        .map(str::trim)
+        .filter(|v| !v.is_empty())
+        .and_then(db::user_by_token)
+}
+
+fn issue_token(user_id: i64) -> String {
+    let mut bytes = [0u8; 32];
+    rand::thread_rng().fill_bytes(&mut bytes);
+    let token: String = bytes.iter().map(|b| format!("{b:02x}")).collect();
+    let c = db::conn();
+    let _ = c.execute(
+        "INSERT INTO tokens(token_hash,user_id) VALUES(?1,?2)",
+        params![sha256_hex(&token), user_id],
+    );
+    token
+}
+
+fn user_json(c: &rusqlite::Connection, id: i64) -> Value {
+    c.query_row(
+        "SELECT id,name,username,coins,level FROM users WHERE id=?1",
+        params![id],
+        |r| {
+            Ok(json!({"id":r.get::<_,i64>(0)?,"name":r.get::<_,String>(1)?,
+            "username":r.get::<_,String>(2)?,"coins":r.get::<_,i64>(3)?,"level":r.get::<_,i64>(4)?}))
+        },
+    )
+    .unwrap_or_else(|_| json!(null))
+}
+
+pub async fn health() -> Response {
+    resp(
+        200,
+        json!({"status":"ok","service":"ngabuburit","runtime":"laravel-rust"}),
+    )
+}
+
+pub async fn register(request: Request) -> Response {
+    let body = body_json(&request);
+    let name = body["name"].as_str().unwrap_or_default().trim();
+    let username = body["username"].as_str().unwrap_or_default().trim();
+    let password = body["password"].as_str().unwrap_or_default();
+    if name.is_empty() || username.len() < 3 || password.len() < 6 {
+        return resp(
+            422,
+            json!({"message":"Nama, username (min 3), dan kata sandi (min 6) wajib diisi."}),
+        );
+    }
+    let hash = match bcrypt::hash(password, 12) {
+        Ok(h) => h,
+        Err(_) => return resp(500, json!({"message":"Gagal membuat akun."})),
+    };
+    let c = db::conn();
+    match c.execute(
+        "INSERT INTO users(name,username,password_hash) VALUES(?1,?2,?3)",
+        params![name, username, hash],
+    ) {
+        Ok(_) => {
+            let id = c.last_insert_rowid();
+            resp(
+                201,
+                json!({"token":issue_token(id),"user":user_json(&c,id)}),
+            )
+        }
+        Err(_) => resp(409, json!({"message":"Username sudah dipakai."})),
+    }
+}
+
+pub async fn login(request: Request) -> Response {
+    let body = body_json(&request);
+    let username = body["username"].as_str().unwrap_or_default().trim();
+    let password = body["password"].as_str().unwrap_or_default();
+    let c = db::conn();
+    let row = c.query_row(
+        "SELECT id,password_hash FROM users WHERE username=?1",
+        params![username],
+        |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)),
+    );
+    match row {
+        Ok((id, hash)) if bcrypt::verify(password, &hash).unwrap_or(false) => {
+            resp(200, json!({"token":issue_token(id),"user":user_json(&c,id)}))
+        }
+        _ => resp(401, json!({"message":"Username atau kata sandi salah."})),
+    }
+}
+
+pub async fn me(request: Request) -> Response {
+    match auth(&request) {
+        Some(user) => resp(200, json!({"user": user})),
+        None => resp(401, json!({"message":"Masuk dulu."})),
+    }
+}
+
+fn room_json(c: &rusqlite::Connection, id: i64) -> Value {
+    c.query_row(
+        "SELECT r.id,r.title,r.category,r.description,r.is_live,r.created_at,
+                u.id,u.name,u.username,
+                (SELECT COUNT(*) FROM room_members m WHERE m.room_id=r.id)
+         FROM rooms r JOIN users u ON u.id=r.host_id WHERE r.id=?1",
+        params![id],
+        |r| {
+            Ok(json!({
+                "id":r.get::<_,i64>(0)?,"title":r.get::<_,String>(1)?,
+                "category":r.get::<_,String>(2)?,"description":r.get::<_,String>(3)?,
+                "is_live":r.get::<_,i64>(4)?==1,"created_at":r.get::<_,String>(5)?,
+                "host":{"id":r.get::<_,i64>(6)?,"name":r.get::<_,String>(7)?,"username":r.get::<_,String>(8)?},
+                "listeners":r.get::<_,i64>(9)?
+            }))
+        },
+    )
+    .unwrap_or_else(|_| json!(null))
+}
+
+pub async fn rooms() -> Response {
+    let c = db::conn();
+    let mut stmt = c
+        .prepare("SELECT id FROM rooms WHERE is_live=1 ORDER BY id DESC LIMIT 100")
+        .unwrap();
+    let ids: Vec<i64> = stmt
+        .query_map([], |r| r.get(0))
+        .unwrap()
+        .filter_map(|r| r.ok())
+        .collect();
+    let rooms: Vec<Value> = ids.iter().map(|id| room_json(&c, *id)).collect();
+    resp(200, json!({"rooms": rooms}))
+}
+
+pub async fn create_room(request: Request) -> Response {
+    let Some(user) = auth(&request) else {
+        return resp(401, json!({"message":"Masuk dulu."}));
+    };
+    let body = body_json(&request);
+    let title = body["title"].as_str().unwrap_or_default().trim();
+    if title.is_empty() {
+        return resp(422, json!({"message":"Judul room wajib diisi."}));
+    }
+    let category = body["category"].as_str().unwrap_or("Ngabuburit");
+    let description = body["description"].as_str().unwrap_or_default();
+    let c = db::conn();
+    let _ = c.execute(
+        "INSERT INTO rooms(host_id,title,category,description) VALUES(?1,?2,?3,?4)",
+        params![user["id"].as_i64().unwrap(), title, category, description],
+    );
+    let id = c.last_insert_rowid();
+    let _ = c.execute(
+        "INSERT OR IGNORE INTO room_members(room_id,user_id,role,seat) VALUES(?1,?2,'host',0)",
+        params![id, user["id"].as_i64().unwrap()],
+    );
+    resp(201, json!({"room": room_json(&c, id)}))
+}
+
+pub async fn room_detail(Params(id): Params<i64>) -> Response {
+    let c = db::conn();
+    let room = room_json(&c, id);
+    if room.is_null() {
+        return resp(404, json!({"message":"Room tidak ditemukan."}));
+    }
+    let mut stmt = c
+        .prepare(
+            "SELECT u.id,u.name,u.username,m.role,m.seat,m.muted
+             FROM room_members m JOIN users u ON u.id=m.user_id
+             WHERE m.room_id=?1 ORDER BY m.seat IS NULL, m.seat, m.joined_at",
+        )
+        .unwrap();
+    let members: Vec<Value> = stmt
+        .query_map(params![id], |r| {
+            Ok(json!({"id":r.get::<_,i64>(0)?,"name":r.get::<_,String>(1)?,
+            "username":r.get::<_,String>(2)?,"role":r.get::<_,String>(3)?,
+            "seat":r.get::<_,Option<i64>>(4)?,"muted":r.get::<_,i64>(5)?==1}))
+        })
+        .unwrap()
+        .filter_map(|r| r.ok())
+        .collect();
+    resp(200, json!({"room": room, "members": members}))
+}
+
+pub async fn join_room(request: Request, Params(id): Params<i64>) -> Response {
+    let Some(user) = auth(&request) else {
+        return resp(401, json!({"message":"Masuk dulu."}));
+    };
+    let c = db::conn();
+    if room_json(&c, id).is_null() {
+        return resp(404, json!({"message":"Room tidak ditemukan."}));
+    }
+    let _ = c.execute(
+        "INSERT OR IGNORE INTO room_members(room_id,user_id,role) VALUES(?1,?2,'listener')",
+        params![id, user["id"].as_i64().unwrap()],
+    );
+    room_detail(Params(id)).await
+}
+
+pub async fn leave_room(request: Request, Params(id): Params<i64>) -> Response {
+    let Some(user) = auth(&request) else {
+        return resp(401, json!({"message":"Masuk dulu."}));
+    };
+    let c = db::conn();
+    let _ = c.execute(
+        "DELETE FROM room_members WHERE room_id=?1 AND user_id=?2",
+        params![id, user["id"].as_i64().unwrap()],
+    );
+    resp(200, json!({"ok": true}))
+}
+
+pub async fn messages(Params(id): Params<i64>) -> Response {
+    let c = db::conn();
+    let mut stmt = c
+        .prepare(
+            "SELECT m.id,m.body,m.created_at,u.id,u.name,u.username
+             FROM messages m JOIN users u ON u.id=m.user_id
+             WHERE m.room_id=?1 ORDER BY m.id DESC LIMIT 100",
+        )
+        .unwrap();
+    let mut rows: Vec<Value> = stmt
+        .query_map(params![id], |r| {
+            Ok(json!({"id":r.get::<_,i64>(0)?,"body":r.get::<_,String>(1)?,
+            "created_at":r.get::<_,String>(2)?,
+            "user":{"id":r.get::<_,i64>(3)?,"name":r.get::<_,String>(4)?,"username":r.get::<_,String>(5)?}}))
+        })
+        .unwrap()
+        .filter_map(|r| r.ok())
+        .collect();
+    rows.reverse();
+    resp(200, json!({"messages": rows}))
+}
+
+pub async fn send_message(request: Request, Params(id): Params<i64>) -> Response {
+    let Some(user) = auth(&request) else {
+        return resp(401, json!({"message":"Masuk dulu."}));
+    };
+    let body = body_json(&request);
+    let text = body["body"].as_str().unwrap_or_default().trim();
+    if text.is_empty() {
+        return resp(422, json!({"message":"Pesan kosong."}));
+    }
+    let c = db::conn();
+    let _ = c.execute(
+        "INSERT INTO messages(room_id,user_id,body) VALUES(?1,?2,?3)",
+        params![id, user["id"].as_i64().unwrap(), text],
+    );
+    messages(Params(id)).await
+}
+
+pub async fn gifts() -> Response {
+    let c = db::conn();
+    let mut stmt = c
+        .prepare("SELECT id,name,icon,price FROM gifts ORDER BY price")
+        .unwrap();
+    let rows: Vec<Value> = stmt
+        .query_map([], |r| {
+            Ok(json!({"id":r.get::<_,i64>(0)?,"name":r.get::<_,String>(1)?,
+            "icon":r.get::<_,String>(2)?,"price":r.get::<_,i64>(3)?}))
+        })
+        .unwrap()
+        .filter_map(|r| r.ok())
+        .collect();
+    resp(200, json!({"gifts": rows}))
+}
+
+pub async fn send_gift(request: Request, Params(id): Params<i64>) -> Response {
+    let Some(user) = auth(&request) else {
+        return resp(401, json!({"message":"Masuk dulu."}));
+    };
+    let body = body_json(&request);
+    let gift_id = body["gift_id"].as_i64().unwrap_or_default();
+    let c = db::conn();
+    let price: Option<i64> = c
+        .query_row(
+            "SELECT price FROM gifts WHERE id=?1",
+            params![gift_id],
+            |r| r.get(0),
+        )
+        .ok();
+    let Some(price) = price else {
+        return resp(404, json!({"message":"Gift tidak ditemukan."}));
+    };
+    let user_id = user["id"].as_i64().unwrap();
+    let changed = c
+        .execute(
+            "UPDATE users SET coins=coins-?1 WHERE id=?2 AND coins>=?1",
+            params![price, user_id],
+        )
+        .unwrap_or(0);
+    if changed == 0 {
+        return resp(402, json!({"message":"Koin tidak cukup."}));
+    }
+    let _ = c.execute(
+        "INSERT INTO gift_events(room_id,from_user_id,gift_id) VALUES(?1,?2,?3)",
+        params![id, user_id, gift_id],
+    );
+    resp(200, json!({"ok":true,"user":user_json(&c,user_id)}))
+}
+
+/// STUN Cloudflare selalu ada; TURN Cloudflare dari env bila sudah
+/// dikonfigurasi di dashboard. Jujur: turn_configured=false bila belum.
+pub async fn ice() -> Response {
+    let turn_url = std::env::var("CF_TURN_URL").unwrap_or_default();
+    let mut servers = vec![json!({"urls":"stun:stun.cloudflare.com:3478"})];
+    if !turn_url.is_empty() {
+        servers.push(json!({
+            "urls": turn_url,
+            "username": std::env::var("CF_TURN_USERNAME").unwrap_or_default(),
+            "credential": std::env::var("CF_TURN_CREDENTIAL").unwrap_or_default()
+        }));
+    }
+    resp(
+        200,
+        json!({"ice_servers":servers,"turn_configured":!turn_url.is_empty()}),
+    )
+}
