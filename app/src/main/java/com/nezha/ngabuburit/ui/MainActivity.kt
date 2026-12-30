@@ -2,12 +2,15 @@ package com.nezha.ngabuburit.ui
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.widget.ImageView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.lifecycleScope
 import com.nezha.ngabuburit.R
 import com.nezha.ngabuburit.core.animation.Anim
+import com.nezha.ngabuburit.data.Repository
 import com.nezha.ngabuburit.data.SessionStore
 import com.nezha.ngabuburit.databinding.ActivityMainBinding
 import com.nezha.ngabuburit.ui.auth.AuthFragment
@@ -18,11 +21,14 @@ import com.nezha.ngabuburit.ui.room.RoomFragment
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import retrofit2.HttpException
 import javax.inject.Inject
 @AndroidEntryPoint class MainActivity : AppCompatActivity() {
     @Inject lateinit var session: SessionStore
+    @Inject lateinit var repo: Repository
     private lateinit var binding: ActivityMainBinding
-    private var currentTab = 0
+    private var currentTab = -1
+    private var authenticated = false
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -30,19 +36,54 @@ import javax.inject.Inject
         binding.navHome.setOnClickListener { selectTab(0) }
         binding.navCreate.setOnClickListener { selectTab(1) }
         binding.navProfile.setOnClickListener { selectTab(2) }
+        binding.gateRetry.setOnClickListener { checkAuth() }
+        checkAuth()
+    }
+    /** Auth guard: nothing behind the gate renders until the token is
+        validated against the backend. No token or 401 -> login. */
+    private fun checkAuth() {
+        authenticated = false
+        binding.bottomNav.isVisible = false
+        binding.gate.isVisible = true
+        binding.gateLoading.isVisible = true
+        binding.gateError.isVisible = false
+        binding.gateRetry.isVisible = false
         lifecycleScope.launch {
             val token = session.token.first()
             session.cachedToken = token
-            if (token.isNullOrBlank()) showAuth() else selectTab(0, force = true)
+            if (token.isNullOrBlank()) { showAuth(); return@launch }
+            runCatching { repo.me() }
+                .onSuccess { enterApp() }
+                .onFailure { e ->
+                    if (e is HttpException && e.code() == 401) {
+                        session.clear(); showAuth()
+                    } else {
+                        binding.gateLoading.isVisible = false
+                        binding.gateError.isVisible = true
+                        binding.gateError.text = "Tidak bisa terhubung ke server. Periksa koneksi lalu coba lagi."
+                        binding.gateRetry.isVisible = true
+                    }
+                }
         }
     }
+    private fun enterApp() {
+        authenticated = true
+        binding.gate.isVisible = false
+        binding.bottomNav.isVisible = true
+        selectTab(0, force = true)
+    }
     private fun showAuth() {
-        binding.navPill.isVisible = false
+        authenticated = false
+        currentTab = -1
+        binding.gate.isVisible = false
+        binding.bottomNav.isVisible = false
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         replace(AuthFragment(), animate = true)
     }
-    fun onLoggedIn() { binding.navPill.isVisible = true; selectTab(0, force = true) }
+    fun onLoggedIn() = enterApp()
     fun onLoggedOut() = showAuth()
     fun openRoom(roomId: Long) {
+        if (!authenticated) { showAuth(); return }
         supportFragmentManager.beginTransaction()
             .setCustomAnimations(R.anim.slide_in_right, R.anim.fade_out,
                 R.anim.fade_in, R.anim.slide_out_right)
@@ -50,13 +91,14 @@ import javax.inject.Inject
             .addToBackStack("room").commit()
     }
     private fun selectTab(tab: Int, force: Boolean = false) {
+        if (!authenticated) { showAuth(); return }
         if (tab == currentTab && !force) return
         currentTab = tab
+        supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         val tabs = listOf(binding.navHome, binding.navCreate, binding.navProfile)
         tabs.forEachIndexed { index, view ->
-            view.setTextColor(Color.parseColor(if (index == tab) "#F5F5F5" else "#A8A8A8"))
-            view.typeface = if (index == tab)
-                android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
+            view.setColorFilter(Color.parseColor(if (index == tab) "#F5F5F5" else "#777777"))
+            view.alpha = if (index == tab) 1f else 0.7f
         }
         movePill(tabs[tab])
         Anim.press(tabs[tab])

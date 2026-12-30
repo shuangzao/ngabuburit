@@ -17,8 +17,8 @@ class RoomAdapter(private val onClick: (Room) -> Unit) :
         with(holder.binding) {
             title.text = room.title
             description.text = room.description.ifBlank { "Ngobrol santai sambil menunggu buka." }
-            category.text = room.category
-            listeners.text = "${room.listeners} pendengar"
+            avatar.text = room.host.name.take(1).uppercase()
+            meta.text = "${room.category}  ·  ${room.listeners} pendengar"
             host.text = "${room.host.name}  @${room.host.username}"
             root.setOnClickListener { Anim.press(root); onClick(room) }
             Anim.enter(root, position * 60L)
