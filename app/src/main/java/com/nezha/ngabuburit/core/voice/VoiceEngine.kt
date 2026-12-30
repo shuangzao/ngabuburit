@@ -112,10 +112,10 @@ import javax.inject.Singleton
                 val from = event.optString("from")
                 val pc = createPeer(from, offer = false) ?: return
                 val sdp = SessionDescription(SessionDescription.Type.OFFER, event.optString("sdp"))
-                pc.setRemoteDescription(SimpleSdpObserver {
+                pc.setRemoteDescription(setObserver {
                     flushIce(from, pc)
-                    pc.createAnswer(SimpleSdpObserver { answer ->
-                        if (answer != null) pc.setLocalDescription(SimpleSdpObserver {
+                    pc.createAnswer(sdpObserver { answer ->
+                        if (answer != null) pc.setLocalDescription(setObserver {
                             signaling.send("answer", JSONObject()
                                 .put("to", from).put("sdp", answer.description))
                         }, answer)
@@ -125,7 +125,7 @@ import javax.inject.Singleton
             "answer" -> {
                 val from = event.optString("from")
                 val pc = peers[from] ?: return
-                pc.setRemoteDescription(SimpleSdpObserver { flushIce(from, pc) },
+                pc.setRemoteDescription(setObserver { flushIce(from, pc) },
                     SessionDescription(SessionDescription.Type.ANSWER, event.optString("sdp")))
             }
             "ice" -> {
@@ -185,8 +185,8 @@ import javax.inject.Singleton
             val constraints = MediaConstraints().apply {
                 mandatory.add(MediaConstraints.KeyValuePair("OfferToReceiveAudio", "true"))
             }
-            pc.createOffer(SimpleSdpObserver { sdp ->
-                if (sdp != null) pc.setLocalDescription(SimpleSdpObserver {
+            pc.createOffer(sdpObserver { sdp ->
+                if (sdp != null) pc.setLocalDescription(setObserver {
                     signaling.send("offer", JSONObject()
                         .put("to", peer).put("sdp", sdp.description))
                 }, sdp)
@@ -257,10 +257,14 @@ import javax.inject.Singleton
         private val onSdp: ((SessionDescription?) -> Unit)? = null,
         private val onSet: (() -> Unit)? = null
     ) : SdpObserver {
-        constructor(onSet: () -> Unit) : this(null, onSet)
         override fun onCreateSuccess(sdp: SessionDescription?) { onSdp?.invoke(sdp) }
         override fun onSetSuccess() { onSet?.invoke() }
         override fun onCreateFailure(error: String?) {}
         override fun onSetFailure(error: String?) {}
     }
+
+    private fun sdpObserver(onSdp: (SessionDescription?) -> Unit) =
+        SimpleSdpObserver(onSdp = onSdp)
+
+    private fun setObserver(onSet: () -> Unit) = SimpleSdpObserver(onSet = onSet)
 }
