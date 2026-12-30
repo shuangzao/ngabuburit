@@ -16,6 +16,7 @@ import com.nezha.ngabuburit.core.update.Updater
 import com.nezha.ngabuburit.databinding.ActivityMainBinding
 import com.nezha.ngabuburit.ui.auth.AuthFragment
 import com.nezha.ngabuburit.ui.create.CreateFragment
+import com.nezha.ngabuburit.ui.explore.ExploreFragment
 import com.nezha.ngabuburit.ui.home.HomeFragment
 import com.nezha.ngabuburit.ui.profile.ProfileFragment
 import com.nezha.ngabuburit.ui.room.RoomFragment
@@ -35,8 +36,9 @@ import javax.inject.Inject
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.navHome.setOnClickListener { selectTab(0) }
-        binding.navCreate.setOnClickListener { selectTab(1) }
-        binding.navProfile.setOnClickListener { selectTab(2) }
+        binding.navExplore.setOnClickListener { selectTab(1) }
+        binding.navCreate.setOnClickListener { selectTab(2) }
+        binding.navProfile.setOnClickListener { selectTab(3) }
         binding.gateRetry.setOnClickListener { checkAuth() }
         supportFragmentManager.addOnBackStackChangedListener {
             if (authenticated && supportFragmentManager.backStackEntryCount == 0) {
@@ -77,7 +79,7 @@ import javax.inject.Inject
         binding.gate.isVisible = false
         binding.bottomNav.isVisible = true
         selectTab(0, force = true)
-        Updater.check(this, lifecycleScope)
+        Updater.check(this, lifecycleScope, supportFragmentManager)
     }
     private fun showAuth() {
         authenticated = false
@@ -88,6 +90,7 @@ import javax.inject.Inject
         replace(AuthFragment(), animate = true)
     }
     fun onLoggedIn() = enterApp()
+    fun selectExplore() = selectTab(1)
     fun onLoggedOut() = showAuth()
     fun openRoom(roomId: Long, sharedAvatar: View? = null) {
         if (!authenticated) { showAuth(); return }
@@ -108,7 +111,7 @@ import javax.inject.Inject
         if (tab == currentTab && !force) return
         currentTab = tab
         supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
-        val tabs = listOf(binding.navHome, binding.navCreate, binding.navProfile)
+        val tabs = listOf(binding.navHome, binding.navExplore, binding.navCreate, binding.navProfile)
         tabs.forEachIndexed { index, view ->
             view.setColorFilter(Color.parseColor(if (index == tab) "#F5F5F5" else "#777777"))
             view.alpha = if (index == tab) 1f else 0.7f
@@ -116,8 +119,9 @@ import javax.inject.Inject
         movePill(tabs[tab])
         Anim.press(tabs[tab])
         replace(when (tab) {
-            1 -> CreateFragment()
-            2 -> ProfileFragment()
+            1 -> ExploreFragment()
+            2 -> CreateFragment()
+            3 -> ProfileFragment()
             else -> HomeFragment()
         }, animate = true)
     }

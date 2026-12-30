@@ -1,39 +1,50 @@
 package com.nezha.ngabuburit.core.update
-import android.app.AlertDialog
+
 import android.app.DownloadManager
 import android.content.Context
 import android.net.Uri
 import android.os.Environment
+import androidx.fragment.app.FragmentManager
 import com.nezha.ngabuburit.BuildConfig
+import com.nezha.ngabuburit.ui.common.UpdateSheet
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
 import java.net.URL
+
 /** Updater seperti NurQalam: cek version.json, hanya tawarkan bila versionCode lebih baru. */
 object Updater {
     private const val VERSION_URL =
         "https://raw.githubusercontent.com/shuangzao/ngabuburit/main/update/version.json"
-    fun check(context: Context, scope: CoroutineScope) {
+
+    fun check(
+        context: Context,
+        scope: CoroutineScope,
+        fragmentManager: FragmentManager,
+        onUpToDate: (() -> Unit)? = null
+    ) {
         scope.launch {
             val info = withContext(Dispatchers.IO) {
                 runCatching {
                     val json = JSONObject(URL(VERSION_URL).readText())
                     Triple(json.optInt("versionCode"), json.optString("versionName"), json.optString("apkUrl"))
                 }.getOrNull()
-            } ?: return@launch
+            }
+            if (info == null) { onUpToDate?.invoke(); return@launch }
             val (code, name, apkUrl) = info
-            if (code <= BuildConfig.VERSION_CODE || apkUrl.isBlank()) return@launch
-            AlertDialog.Builder(context)
-                .setTitle("Versi baru $name")
-                .setMessage("Ngabuburit $name sudah tersedia. Unduh dan pasang sekarang?")
-                .setPositiveButton("Unduh") { _, _ -> download(context, name, apkUrl) }
-                .setNegativeButton("Nanti", null)
-                .show()
+            if (code <= BuildConfig.VERSION_CODE || apkUrl.isBlank()) {
+                onUpToDate?.invoke()
+                return@launch
+            }
+            if (!fragmentManager.isStateSaved) {
+                UpdateSheet.newInstance(name, apkUrl).show(fragmentManager, "update")
+            }
         }
     }
-    private fun download(context: Context, name: String, apkUrl: String) {
+
+    fun download(context: Context, name: String, apkUrl: String) {
         val request = DownloadManager.Request(Uri.parse(apkUrl))
             .setTitle("Ngabuburit $name")
             .setDescription("Mengunduh pembaruan")

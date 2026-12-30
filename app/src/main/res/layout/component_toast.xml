@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Toast Threads: pill putih, ikon, teks hitam, animasi dari AppToast. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal"
+    android:gravity="center_vertical" android:background="@drawable/bg_toast"
+    android:paddingStart="16dp" android:paddingEnd="18dp" android:paddingTop="12dp" android:paddingBottom="12dp" android:elevation="8dp">
+    <ImageView android:id="@+id/toastIcon" android:layout_width="19dp" android:layout_height="19dp"
+        android:src="@drawable/ic_check" android:contentDescription="@null" app:tint="@color/on_accent"/>
+    <TextView android:id="@+id/toastText" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginStart="9dp" android:textColor="@color/on_accent" android:textSize="14sp" android:textStyle="bold" android:maxLines="2"/>
+</LinearLayout>

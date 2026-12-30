@@ -4,7 +4,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "com.nezha.ngabuburit"
-        minSdk = 26; targetSdk = 35; versionCode = 6; versionName = "0.1.5"
+        minSdk = 26; targetSdk = 35; versionCode = 7; versionName = "0.1.6"
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         buildConfigField("String", "API_BASE", "\"http://109.123.235.168:30043/ngabuburit/\"")
         buildConfigField("String", "WS_URL", "\"ws://109.123.235.168:30043/ngabuburit-ws\"")

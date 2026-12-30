@@ -1,9 +1,53 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/bg" android:padding="24dp">
-    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp" android:text="Buat Room" android:textColor="@color/text" android:textSize="28sp" android:textStyle="bold"/>
-    <EditText android:id="@+id/titleInput" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="28dp" android:background="@drawable/bg_input" android:hint="Judul room" android:textColor="@color/text" android:textColorHint="@color/muted" android:paddingStart="16dp" android:paddingEnd="16dp"/>
-    <EditText android:id="@+id/categoryInput" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="14dp" android:background="@drawable/bg_input" android:hint="Kategori (Ngabuburit/Tadarus/Sahur)" android:textColor="@color/text" android:textColorHint="@color/muted" android:paddingStart="16dp" android:paddingEnd="16dp"/>
-    <EditText android:id="@+id/descInput" android:layout_width="match_parent" android:layout_height="96dp" android:layout_marginTop="14dp" android:background="@drawable/bg_input" android:hint="Deskripsi" android:textColor="@color/text" android:textColorHint="@color/muted" android:padding="16dp" android:gravity="top"/>
-    <TextView android:id="@+id/error" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="@color/live" android:visibility="gone"/>
-    <Button android:id="@+id/submit" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="24dp" android:background="@drawable/bg_button" android:text="Mulai Live" android:textColor="#000000" android:textStyle="bold" android:textAllCaps="false"/>
-</LinearLayout>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:background="@color/bg" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="16dp"
+            android:text="Buat Room" android:textColor="@color/text" android:textSize="28sp" android:textStyle="bold"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:text="Mulai voice room dan ajak teman ngobrol." android:textColor="@color/muted" android:textSize="14sp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="28dp"
+            android:text="Judul" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold"/>
+        <EditText android:id="@+id/titleInput" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input" android:hint="Judul room" android:textColor="@color/text" android:textColorHint="@color/faint"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:maxLength="80"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22dp"
+            android:text="Kategori" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold"/>
+        <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp"
+            android:scrollbars="none" android:clipToPadding="false">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/catNgabuburit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Ngabuburit" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/catTadarus" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Tadarus" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/catSahur" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Sahur" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/catReligi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Religi" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/catMusik" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Musik" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/catSantai" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="8dp"
+                android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Santai" android:textColor="@color/text" android:textSize="14sp"/>
+            </LinearLayout>
+        </HorizontalScrollView>
+        <EditText android:id="@+id/categoryInput" android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="12dp"
+            android:background="@drawable/bg_input" android:hint="Atau tulis kategori sendiri" android:textColor="@color/text"
+            android:textColorHint="@color/faint" android:paddingStart="16dp" android:paddingEnd="16dp"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="22dp"
+            android:text="Deskripsi" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold"/>
+        <EditText android:id="@+id/descInput" android:layout_width="match_parent" android:layout_height="96dp" android:layout_marginTop="8dp"
+            android:background="@drawable/bg_input" android:hint="Ceritakan room ini tentang apa" android:textColor="@color/text"
+            android:textColorHint="@color/faint" android:padding="16dp" android:gravity="top"/>
+        <TextView android:id="@+id/error" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:textColor="@color/live" android:visibility="gone"/>
+        <Button android:id="@+id/submit" android:layout_width="match_parent" android:layout_height="54dp" android:layout_marginTop="24dp"
+            android:background="@drawable/bg_button" android:text="Mulai Live" android:textColor="@color/on_accent"
+            android:textStyle="bold" android:textAllCaps="false"/>
+    </LinearLayout>
+</ScrollView>

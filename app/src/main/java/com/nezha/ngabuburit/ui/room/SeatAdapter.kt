@@ -10,7 +10,7 @@ import com.nezha.ngabuburit.core.animation.ringPulse
 import com.nezha.ngabuburit.data.model.Member
 import com.nezha.ngabuburit.databinding.ItemSeatBinding
 import com.nezha.ngabuburit.ui.room.component.AvatarColors
-/** Kursi 1-10 gaya Imo: host kursi 1 berbingkai emas, kosong ikon armchair bernomor. */
+/** Kursi 1-10 Threads plain: host kursi 1, kosong ikon armchair bernomor. */
 class SeatAdapter : RecyclerView.Adapter<SeatAdapter.Holder>() {
     private var slots: List<Member?> = List(SEATS) { null }
     private var hostId: Long? = null
@@ -41,12 +41,14 @@ class SeatAdapter : RecyclerView.Adapter<SeatAdapter.Holder>() {
             } else {
                 emptyIcon.isVisible = false; micBadge.isVisible = true
                 avatar.text = member.name.take(1).uppercase()
-                if (member.id == hostId) avatar.setBackgroundResource(R.drawable.bg_seat_host)
-                else avatar.background = AvatarColors.background(member.id)
-                name.text = member.name
-                micBadge.setBackgroundResource(R.drawable.bg_badge_gold)
+                avatar.background = AvatarColors.background(member.id)
+                name.text = if (member.id == hostId) "${member.name} · Host" else member.name
+                micBadge.setBackgroundResource(
+                    if (member.muted) R.drawable.bg_badge_off else R.drawable.bg_control_active)
                 micIcon.setImageResource(
-                    if (member.muted) R.drawable.ic_mic_off else R.drawable.ic_moon_star)
+                    if (member.muted) R.drawable.ic_mic_off else R.drawable.ic_mic)
+                micIcon.setColorFilter(
+                    if (member.muted) 0xFFF5F5F5.toInt() else 0xFF000000.toInt())
                 val speaking = member.id == speakingId && !member.muted
                 ring.alpha = if (speaking) 0.95f else 0f
                 if (speaking) holder.ringAnim = Anim.ringPulse(ring)

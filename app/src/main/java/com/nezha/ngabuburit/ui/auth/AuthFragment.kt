@@ -12,6 +12,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.nezha.ngabuburit.core.animation.Anim
 import com.nezha.ngabuburit.databinding.FragmentAuthBinding
 import com.nezha.ngabuburit.ui.MainActivity
+import com.nezha.ngabuburit.ui.common.AppToast
 import com.nezha.ngabuburit.ui.common.UiState
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -45,8 +46,14 @@ import kotlinx.coroutines.launch
                 viewModel.state.collect { ui ->
                     binding.submit.isEnabled = ui !is UiState.Loading
                     when (ui) {
-                        is UiState.Success -> (activity as? MainActivity)?.onLoggedIn()
-                        is UiState.Error -> { binding.error.isVisible = true; binding.error.text = ui.message }
+                        is UiState.Success -> {
+                            AppToast.show(binding.root, "Selamat datang di Ngabuburit")
+                            (activity as? MainActivity)?.onLoggedIn()
+                        }
+                        is UiState.Error -> {
+                            binding.error.isVisible = true; binding.error.text = ui.message
+                            AppToast.show(binding.root, ui.message, success = false)
+                        }
                         else -> binding.error.isVisible = false
                     }
                 }

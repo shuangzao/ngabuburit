@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+        android:gravity="center_vertical" android:paddingStart="20dp" android:paddingEnd="12dp" android:paddingTop="20dp">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Explore"
+                android:textColor="@color/text" android:textSize="28sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp"
+                android:text="Temukan voice room yang sedang live" android:textColor="@color/muted" android:textSize="14sp"/>
+        </LinearLayout>
+        <FrameLayout android:id="@+id/refresh" android:layout_width="44dp" android:layout_height="44dp">
+            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center"
+                android:src="@drawable/ic_compass" android:contentDescription="Muat ulang" app:tint="@color/muted"/>
+        </FrameLayout>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="46dp" android:layout_marginStart="20dp" android:layout_marginEnd="20dp"
+        android:layout_marginTop="16dp" android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="@drawable/bg_search" android:paddingStart="16dp" android:paddingEnd="8dp">
+        <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_search"
+            android:contentDescription="@null" app:tint="@color/muted"/>
+        <EditText android:id="@+id/searchInput" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+            android:layout_marginStart="10dp" android:background="@null" android:hint="Cari room, host, atau kategori"
+            android:textColor="@color/text" android:textColorHint="@color/faint" android:textSize="15sp"
+            android:maxLines="1" android:imeOptions="actionSearch" android:inputType="text"/>
+        <FrameLayout android:id="@+id/clearSearch" android:layout_width="36dp" android:layout_height="36dp" android:visibility="gone">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center"
+                android:src="@drawable/ic_x" android:contentDescription="Hapus pencarian" app:tint="@color/muted"/>
+        </FrameLayout>
+    </LinearLayout>
+    <HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14dp"
+        android:scrollbars="none" android:clipToPadding="false" android:paddingStart="20dp" android:paddingEnd="12dp">
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/chipAll" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Semua" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/chipNgabuburit" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Ngabuburit" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/chipTadarus" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Tadarus" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/chipSahur" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Sahur" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/chipReligi" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Religi" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/chipMusik" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Musik" android:textColor="@color/text" android:textSize="14sp"/>
+            <TextView android:id="@+id/chipSantai" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginEnd="8dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp" android:paddingBottom="8dp"
+                android:background="@drawable/bg_chip" android:text="Santai" android:textColor="@color/text" android:textSize="14sp"/>
+        </LinearLayout>
+    </HorizontalScrollView>
+    <TextView android:id="@+id/resultCount" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="16dp" android:paddingStart="20dp" android:paddingEnd="20dp"
+        android:textColor="@color/muted" android:textSize="13sp" android:textStyle="bold"/>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="12dp" android:background="@color/hairline"/>
+    <include android:id="@+id/skeleton" layout="@layout/component_skeleton_feed"/>
+    <LinearLayout android:id="@+id/emptyWrap" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:gravity="center_horizontal" android:paddingStart="40dp" android:paddingEnd="40dp"
+        android:paddingTop="64dp" android:visibility="gone">
+        <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_search"
+            android:contentDescription="@null" app:tint="@color/faint"/>
+        <TextView android:id="@+id/empty" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:gravity="center" android:text="Tidak ada room yang cocok."
+            android:textColor="@color/muted" android:textSize="15sp" android:lineSpacingMultiplier="1.4"/>
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/roomList" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:clipToPadding="false" android:paddingBottom="24dp"/>
+</LinearLayout>

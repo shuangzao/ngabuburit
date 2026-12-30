@@ -1,192 +1,149 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Room Imo Ramadhan: navy malam, emas, lentera, bulan sabit, masjid. Fokus 1 page. -->
+<!-- Room Threads plain: hitam-putih, hairline, fokus 1 page tanpa bottom nav. -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@drawable/bg_room_night">
-    <ImageView android:id="@+id/mosqueBg" android:layout_width="240dp" android:layout_height="96dp"
-        android:layout_gravity="top|end" android:layout_marginTop="6dp" android:alpha="0.55"
-        android:src="@drawable/ic_mosque" android:contentDescription="@null"/>
-    <ImageView android:id="@+id/crescent" android:layout_width="52dp" android:layout_height="52dp"
-        android:layout_gravity="top|center_horizontal" android:layout_marginTop="10dp"
-        android:src="@drawable/ic_crescent" android:contentDescription="@null"/>
-    <ImageView android:id="@+id/lanternLeft" android:layout_width="34dp" android:layout_height="68dp"
-        android:layout_gravity="top|start" android:src="@drawable/ic_lantern" android:contentDescription="@null"/>
-    <ImageView android:id="@+id/lanternRight" android:layout_width="34dp" android:layout_height="68dp"
-        android:layout_gravity="top|end" android:src="@drawable/ic_lantern" android:contentDescription="@null"/>
-
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/bg">
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical"
-            android:paddingStart="44dp" android:paddingEnd="44dp" android:paddingTop="18dp">
-            <TextView android:id="@+id/headerAvatar" android:layout_width="46dp" android:layout_height="46dp"
-                android:background="@drawable/bg_seat_host" android:gravity="center"
-                android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold"/>
-            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:layout_marginStart="12dp" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="12dp" android:paddingBottom="10dp">
+            <FrameLayout android:id="@+id/back" android:layout_width="44dp" android:layout_height="44dp">
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_chevron_left" android:contentDescription="Keluar room" app:tint="@color/text"/>
+            </FrameLayout>
+            <FrameLayout android:layout_width="46dp" android:layout_height="46dp">
+                <View android:id="@+id/hostRing" android:layout_width="46dp" android:layout_height="46dp" android:background="@drawable/bg_ring" android:alpha="0"/>
+                <TextView android:id="@+id/headerAvatar" android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center"
+                    android:background="@drawable/bg_circle" android:gravity="center"
+                    android:textColor="@color/text" android:textSize="17sp" android:textStyle="bold"/>
+            </FrameLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="10dp" android:orientation="vertical">
                 <TextView android:id="@+id/title" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:textColor="@color/text" android:textSize="18sp" android:textStyle="bold"
-                    android:maxLines="1" android:ellipsize="end"/>
-                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:gravity="center_vertical">
+                    android:textColor="@color/text" android:textSize="17sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+                <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                     <View android:layout_width="8dp" android:layout_height="8dp" android:background="@drawable/bg_badge"/>
                     <TextView android:id="@+id/meta" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp" android:textColor="@color/muted" android:textSize="12sp"
-                        android:maxLines="1" android:ellipsize="end"/>
+                        android:layout_marginStart="6dp" android:textColor="@color/muted" android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
                 </LinearLayout>
             </LinearLayout>
+            <TextView android:id="@+id/liveBadge" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="3dp" android:paddingBottom="3dp"
+                android:background="@drawable/bg_live" android:text="LIVE" android:textColor="@color/live" android:textSize="10sp" android:textStyle="bold"/>
             <FrameLayout android:id="@+id/share" android:layout_width="42dp" android:layout_height="42dp">
-                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
-                    android:src="@drawable/ic_share_2" android:contentDescription="Bagikan"/>
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_share_2" android:contentDescription="Bagikan" app:tint="@color/text"/>
             </FrameLayout>
-            <FrameLayout android:id="@+id/back" android:layout_width="42dp" android:layout_height="42dp">
-                <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center"
-                    android:src="@drawable/ic_x" android:contentDescription="Keluar room"/>
+            <FrameLayout android:id="@+id/more" android:layout_width="42dp" android:layout_height="42dp">
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_ellipsis" android:contentDescription="Opsi room" app:tint="@color/text"/>
             </FrameLayout>
         </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:paddingStart="16dp" android:paddingEnd="16dp"
-            android:paddingTop="14dp">
-            <LinearLayout android:id="@+id/rankHour" android:layout_width="0dp" android:layout_height="40dp"
-                android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical"
-                android:background="@drawable/bg_gold_pill" android:paddingStart="14dp" android:paddingEnd="10dp">
-                <ImageView android:layout_width="20dp" android:layout_height="20dp"
-                    android:src="@drawable/ic_trophy" android:contentDescription="@null" app:tint="@color/gold"/>
-                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                    android:layout_marginStart="8dp" android:text="Peringkat Per Jam" android:textColor="@color/text"
-                    android:textSize="13sp" android:maxLines="1"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="›" android:textColor="@color/muted" android:textSize="17sp"/>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/hairline"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="14dp">
+            <LinearLayout android:id="@+id/rankHour" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1"
+                android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_pill"
+                android:paddingStart="14dp" android:paddingEnd="10dp">
+                <ImageView android:layout_width="19dp" android:layout_height="19dp" android:src="@drawable/ic_trophy"
+                    android:contentDescription="@null" app:tint="@color/text"/>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+                    android:text="Peringkat" android:textColor="@color/text" android:textSize="13sp" android:maxLines="1"/>
+                <ImageView android:layout_width="16dp" android:layout_height="16dp" android:src="@drawable/ic_chevron_right"
+                    android:contentDescription="@null" app:tint="@color/muted"/>
             </LinearLayout>
-            <LinearLayout android:id="@+id/rankTop" android:layout_width="0dp" android:layout_height="40dp"
-                android:layout_weight="1.15" android:layout_marginStart="10dp" android:orientation="horizontal"
-                android:gravity="center_vertical" android:background="@drawable/bg_gold_pill"
-                android:paddingStart="12dp" android:paddingEnd="10dp">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:text="1" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold"/>
-                <TextView android:id="@+id/rankAvatar" android:layout_width="26dp" android:layout_height="26dp"
-                    android:layout_marginStart="7dp" android:background="@drawable/bg_seat_host" android:gravity="center"
-                    android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold"/>
-                <TextView android:id="@+id/rankName" android:layout_width="0dp" android:layout_height="wrap_content"
-                    android:layout_weight="1" android:layout_marginStart="7dp" android:textColor="@color/text"
-                    android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
-                <ImageView android:layout_width="19dp" android:layout_height="19dp"
-                    android:src="@drawable/ic_crown" android:contentDescription="@null" app:tint="@color/gold"/>
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginStart="3dp" android:text="›" android:textColor="@color/muted" android:textSize="17sp"/>
+            <LinearLayout android:id="@+id/rankTop" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1.2"
+                android:layout_marginStart="10dp" android:orientation="horizontal" android:gravity="center_vertical"
+                android:background="@drawable/bg_pill" android:paddingStart="12dp" android:paddingEnd="10dp">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="1"
+                    android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/rankAvatar" android:layout_width="26dp" android:layout_height="26dp" android:layout_marginStart="7dp"
+                    android:background="@drawable/bg_circle" android:gravity="center"
+                    android:textColor="@color/text" android:textSize="12sp" android:textStyle="bold"/>
+                <TextView android:id="@+id/rankName" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                    android:layout_marginStart="7dp" android:textColor="@color/text" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
+                <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_crown"
+                    android:contentDescription="@null" app:tint="@color/text"/>
             </LinearLayout>
         </LinearLayout>
-
         <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginStart="10dp" android:layout_marginEnd="10dp">
-            <androidx.recyclerview.widget.RecyclerView android:id="@+id/seatGrid"
-                android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:layout_marginTop="6dp" android:clipToPadding="false" android:nestedScrollingEnabled="false"/>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/seatGrid" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp" android:clipToPadding="false" android:nestedScrollingEnabled="false"/>
             <include android:id="@+id/skeleton" layout="@layout/component_skeleton_room"/>
         </FrameLayout>
-
-        <FrameLayout android:id="@+id/joinBanner" android:layout_width="match_parent" android:layout_height="48dp"
+        <LinearLayout android:id="@+id/joinBanner" android:layout_width="match_parent" android:layout_height="44dp"
             android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginTop="8dp"
-            android:background="@drawable/bg_banner">
-            <ImageView android:layout_width="110dp" android:layout_height="44dp" android:layout_gravity="end|center_vertical"
-                android:alpha="0.8" android:src="@drawable/ic_mosque" android:contentDescription="@null"/>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent"
-                android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="8dp">
-                <TextView android:id="@+id/bannerAvatar" android:layout_width="34dp" android:layout_height="34dp"
-                    android:background="@drawable/bg_seat_host" android:gravity="center"
-                    android:textColor="#FFFFFF" android:textSize="15sp" android:textStyle="bold"/>
-                <TextView android:id="@+id/bannerText" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginStart="10dp" android:textColor="@color/text" android:textSize="14sp"
-                    android:maxLines="1" android:ellipsize="end"/>
+            android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_pill" android:paddingStart="8dp" android:paddingEnd="14dp">
+            <TextView android:id="@+id/bannerAvatar" android:layout_width="30dp" android:layout_height="30dp"
+                android:background="@drawable/bg_circle" android:gravity="center"
+                android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/bannerText" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+                android:layout_marginStart="10dp" android:textColor="@color/text" android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
+        </LinearLayout>
+        <LinearLayout android:id="@+id/announce" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginTop="12dp"
+            android:orientation="vertical" android:background="@drawable/bg_card" android:padding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_megaphone"
+                    android:contentDescription="@null" app:tint="@color/text"/>
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="8dp"
+                    android:text="Harap perhatikan" android:textColor="@color/text" android:textSize="14sp" android:textStyle="bold"/>
+                <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_shield_check"
+                    android:contentDescription="@null" app:tint="@color/muted"/>
             </LinearLayout>
-        </FrameLayout>
-
-        <FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginStart="16dp" android:layout_marginEnd="16dp" android:layout_marginTop="12dp">
-            <LinearLayout android:id="@+id/announce" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:orientation="vertical" android:background="@drawable/bg_announce"
-                android:paddingStart="44dp" android:paddingEnd="44dp" android:paddingTop="14dp" android:paddingBottom="14dp">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:orientation="horizontal" android:gravity="center_vertical">
-                    <ImageView android:layout_width="22dp" android:layout_height="22dp"
-                        android:src="@drawable/ic_megaphone" android:contentDescription="@null" app:tint="#38BDF8"/>
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
-                        android:layout_marginStart="8dp" android:text="Harap perhatikan:" android:textColor="#38BDF8"
-                        android:textSize="15sp" android:textStyle="bold"/>
-                    <ImageView android:layout_width="22dp" android:layout_height="22dp"
-                        android:src="@drawable/ic_shield_check" android:contentDescription="@null" app:tint="#38BDF8"/>
-                </LinearLayout>
-                <TextView android:id="@+id/announceText" android:layout_width="match_parent" android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp" android:textColor="@color/text" android:textSize="13sp"
-                    android:lineSpacingMultiplier="1.25" android:maxLines="4" android:ellipsize="end"
-                    android:text="Room Ngabuburit dipantau agar tetap aman dan ramah. Jaga adab bicara, jangan bagikan data pribadi, dan waspada penipuan berkedok gift atau koin. Selamat ngabuburit!"/>
-                <TextView android:id="@+id/announceMore" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp" android:text="Baca selengkapnya" android:textColor="@color/gold" android:textSize="12sp"/>
-            </LinearLayout>
-            <ImageView android:id="@+id/lanternAnnounceLeft" android:layout_width="30dp" android:layout_height="60dp"
-                android:layout_gravity="start|center_vertical" android:src="@drawable/ic_lantern" android:contentDescription="@null"/>
-            <ImageView android:id="@+id/lanternAnnounceRight" android:layout_width="30dp" android:layout_height="60dp"
-                android:layout_gravity="end|center_vertical" android:src="@drawable/ic_lantern" android:contentDescription="@null"/>
-        </FrameLayout>
-
-        <androidx.recyclerview.widget.RecyclerView android:id="@+id/chatList"
-            android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
-            android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingTop="8dp" android:clipToPadding="false"/>
+            <TextView android:id="@+id/announceText" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="8dp" android:textColor="@color/muted" android:textSize="13sp" android:lineSpacingMultiplier="1.3"
+                android:maxLines="3" android:ellipsize="end"
+                android:text="Room Ngabuburit dipantau agar tetap aman dan ramah. Jaga adab bicara, jangan bagikan data pribadi, dan waspada penipuan berkedok gift atau koin."/>
+            <TextView android:id="@+id/announceMore" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginTop="6dp" android:text="Baca selengkapnya" android:textColor="@color/text" android:textSize="12sp" android:textStyle="bold"/>
+        </LinearLayout>
+        <androidx.recyclerview.widget.RecyclerView android:id="@+id/chatList" android:layout_width="match_parent" android:layout_height="0dp"
+            android:layout_weight="1" android:paddingStart="18dp" android:paddingEnd="18dp" android:paddingTop="8dp" android:clipToPadding="false"/>
         <TextView android:id="@+id/listeners" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:paddingStart="18dp" android:paddingEnd="18dp" android:textColor="@color/muted"
-            android:textSize="11sp" android:maxLines="1" android:ellipsize="end"/>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical"
-            android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="8dp">
-            <FrameLayout android:id="@+id/mic" android:layout_width="46dp" android:layout_height="46dp"
-                android:background="@drawable/bg_gold_pill">
-                <ImageView android:id="@+id/micIcon" android:layout_width="22dp" android:layout_height="22dp"
-                    android:layout_gravity="center" android:src="@drawable/ic_mic_off" android:contentDescription="Mic"/>
+            android:paddingStart="18dp" android:paddingEnd="18dp" android:textColor="@color/faint" android:textSize="11sp"
+            android:maxLines="1" android:ellipsize="end"/>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="8dp" android:background="@color/hairline"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="10dp">
+            <FrameLayout android:id="@+id/mic" android:layout_width="46dp" android:layout_height="46dp" android:background="@drawable/bg_control">
+                <ImageView android:id="@+id/micIcon" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_mic_off" android:contentDescription="Mic" app:tint="@color/text"/>
             </FrameLayout>
             <TextView android:id="@+id/micLabel" android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginStart="8dp" android:text="Mic mati" android:textColor="@color/muted" android:textSize="12sp"/>
-            <FrameLayout android:id="@+id/hand" android:layout_width="46dp" android:layout_height="46dp"
-                android:layout_marginStart="14dp" android:background="@drawable/bg_gold_pill">
-                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center"
-                    android:src="@drawable/ic_hand" android:contentDescription="Angkat tangan"/>
+            <FrameLayout android:id="@+id/hand" android:layout_width="46dp" android:layout_height="46dp" android:layout_marginStart="16dp" android:background="@drawable/bg_control">
+                <ImageView android:id="@+id/handIcon" android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_hand" android:contentDescription="Angkat tangan" app:tint="@color/text"/>
             </FrameLayout>
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="8dp" android:text="Angkat tangan" android:textColor="@color/muted" android:textSize="12sp"/>
-            <TextView android:id="@+id/liveBadge" android:layout_width="wrap_content" android:layout_height="wrap_content"
-                android:layout_marginStart="14dp" android:paddingStart="9dp" android:paddingEnd="9dp"
-                android:paddingTop="3dp" android:paddingBottom="3dp" android:background="@drawable/bg_live"
-                android:text="● LIVE" android:textColor="@color/live" android:textSize="11sp" android:textStyle="bold"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp"
+                android:text="Angkat tangan" android:textColor="@color/muted" android:textSize="12sp"/>
         </LinearLayout>
-
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:orientation="horizontal" android:gravity="center_vertical"
-            android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="10dp" android:paddingBottom="16dp">
-            <FrameLayout android:id="@+id/attach" android:layout_width="50dp" android:layout_height="50dp"
-                android:background="@drawable/bg_input_night">
-                <ImageView android:layout_width="23dp" android:layout_height="23dp" android:layout_gravity="center"
-                    android:src="@drawable/ic_paperclip" android:contentDescription="Lampiran" app:tint="@color/purple"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"
+            android:gravity="center_vertical" android:paddingStart="14dp" android:paddingEnd="14dp" android:paddingTop="10dp" android:paddingBottom="16dp">
+            <FrameLayout android:id="@+id/attach" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_control">
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_paperclip" android:contentDescription="Lampiran" app:tint="@color/text"/>
             </FrameLayout>
-            <LinearLayout android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1"
-                android:layout_marginStart="10dp" android:orientation="horizontal" android:gravity="center_vertical"
-                android:background="@drawable/bg_input_night" android:paddingStart="16dp" android:paddingEnd="8dp">
-                <EditText android:id="@+id/chatInput" android:layout_width="0dp" android:layout_height="match_parent"
-                    android:layout_weight="1" android:background="@null" android:hint="Ucapkan sesuatu…"
-                    android:textColor="@color/text" android:textColorHint="@color/muted" android:maxLines="1"/>
-                <FrameLayout android:id="@+id/emoji" android:layout_width="40dp" android:layout_height="40dp">
-                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
+            <LinearLayout android:layout_width="0dp" android:layout_height="48dp" android:layout_weight="1" android:layout_marginStart="10dp"
+                android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/bg_search"
+                android:paddingStart="16dp" android:paddingEnd="6dp">
+                <EditText android:id="@+id/chatInput" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1"
+                    android:background="@null" android:hint="Ucapkan sesuatu…" android:textColor="@color/text"
+                    android:textColorHint="@color/faint" android:maxLines="1"/>
+                <FrameLayout android:id="@+id/emoji" android:layout_width="38dp" android:layout_height="38dp">
+                    <ImageView android:layout_width="23dp" android:layout_height="23dp" android:layout_gravity="center"
                         android:src="@drawable/ic_smile" android:contentDescription="Emoji" app:tint="@color/muted"/>
                 </FrameLayout>
-                <View android:layout_width="1dp" android:layout_height="26dp" android:background="@color/hairline"/>
-                <FrameLayout android:id="@+id/gift" android:layout_width="44dp" android:layout_height="40dp">
-                    <ImageView android:layout_width="25dp" android:layout_height="25dp" android:layout_gravity="center"
-                        android:src="@drawable/ic_gift" android:contentDescription="Kirim gift" app:tint="@color/purple"/>
+                <View android:layout_width="1dp" android:layout_height="24dp" android:background="@color/hairline"/>
+                <FrameLayout android:id="@+id/gift" android:layout_width="42dp" android:layout_height="38dp">
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
+                        android:src="@drawable/ic_gift" android:contentDescription="Kirim gift" app:tint="@color/text"/>
                 </FrameLayout>
             </LinearLayout>
-            <FrameLayout android:id="@+id/send" android:layout_width="56dp" android:layout_height="56dp"
+            <FrameLayout android:id="@+id/send" android:layout_width="52dp" android:layout_height="52dp"
                 android:layout_marginStart="10dp" android:background="@drawable/bg_send">
-                <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center"
-                    android:src="@drawable/ic_send_horizontal" android:contentDescription="Kirim" app:tint="#FFFFFF"/>
+                <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
+                    android:src="@drawable/ic_send_horizontal" android:contentDescription="Kirim" app:tint="@color/on_accent"/>
             </FrameLayout>
         </LinearLayout>
     </LinearLayout>

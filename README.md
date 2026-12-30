@@ -17,7 +17,7 @@ sambil menunggu buka puasa.
 ## Struktur
 
 - `app/` — Android, kode dipecah terkecil per fitur
-  (`ui/home`, `ui/room`, `ui/auth`, `ui/create`, `ui/profile`, `core/`, `data/`, `di/`)
+  (`ui/home`, `ui/explore`, `ui/room`, `ui/auth`, `ui/create`, `ui/profile`, `ui/common` sheet+toast, `core/`, `data/`, `di/`)
 - `backend/` — Laravel-Rust: `routes/`, `http/handlers.rs`, `services/db.rs`,
   `services/signaling.rs`
 - `docs/ARCHITECTURE.md` — arsitektur dan endpoint

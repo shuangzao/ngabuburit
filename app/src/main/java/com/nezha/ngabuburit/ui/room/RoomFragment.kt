@@ -9,7 +9,6 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -31,6 +30,7 @@ import com.nezha.ngabuburit.core.signaling.SignalingClient
 import com.nezha.ngabuburit.data.Repository
 import com.nezha.ngabuburit.data.model.RoomDetailResponse
 import com.nezha.ngabuburit.databinding.FragmentRoomBinding
+import com.nezha.ngabuburit.ui.common.AppToast
 import com.nezha.ngabuburit.ui.common.UiState
 import com.nezha.ngabuburit.ui.room.component.AvatarColors
 import dagger.hilt.android.AndroidEntryPoint
@@ -87,11 +87,12 @@ import kotlin.random.Random
             Anim.press(it)
             val raised = viewModel.toggleHand()
             binding.hand.setBackgroundResource(
-                if (raised) R.drawable.bg_control_active else R.drawable.bg_gold_pill)
+                if (raised) R.drawable.bg_control_active else R.drawable.bg_control)
+            binding.handIcon.setColorFilter(
+                if (raised) 0xFF000000.toInt() else 0xFFF5F5F5.toInt())
             signaling.send("hand", JSONObject().put("raised", raised))
-            Toast.makeText(requireContext(),
-                if (raised) "Tangan diangkat, menunggu host" else "Tangan diturunkan",
-                Toast.LENGTH_SHORT).show()
+            AppToast.show(binding.root,
+                if (raised) "Tangan diangkat, menunggu host" else "Tangan diturunkan")
         }
         binding.mic.setOnClickListener {
             Anim.press(it)
@@ -121,29 +122,35 @@ import kotlin.random.Random
         binding.title.setOnClickListener { viewModel.join(roomId) }
         binding.announceMore.setOnClickListener {
             val expanded = binding.announceText.maxLines == Int.MAX_VALUE
-            binding.announceText.maxLines = if (expanded) 4 else Int.MAX_VALUE
+            binding.announceText.maxLines = if (expanded) 3 else Int.MAX_VALUE
             binding.announceMore.text = if (expanded) "Baca selengkapnya" else "Tutup"
         }
         binding.emoji.setOnClickListener {
             Anim.press(it)
-            binding.chatInput.append("🌙")
+            binding.chatInput.append("🙂")
         }
         binding.attach.setOnClickListener {
             Anim.press(it)
-            Toast.makeText(requireContext(), "Lampiran segera hadir", Toast.LENGTH_SHORT).show()
+            AppToast.show(binding.root, "Lampiran segera hadir", success = false)
         }
         val rankClick = View.OnClickListener {
             Anim.press(it)
-            val members = (viewModel.room.value as? UiState.Success)?.data?.members.orEmpty()
-            val text = if (members.isEmpty()) "Belum ada anggota"
-                else members.mapIndexed { i, m -> "${i + 1}. ${m.name} @${m.username}" }.joinToString("\n")
-            android.app.AlertDialog.Builder(requireContext())
-                .setTitle("Peringkat Room").setMessage(text)
-                .setPositiveButton("Tutup", null).show()
+            val detail = (viewModel.room.value as? UiState.Success)?.data
+            MembersSheet.newInstance(detail?.members.orEmpty(), detail?.room?.host?.id ?: -1)
+                .show(parentFragmentManager, "members")
         }
         binding.rankHour.setOnClickListener(rankClick)
         binding.rankTop.setOnClickListener(rankClick)
-        startLanternSwing()
+        binding.more.setOnClickListener {
+            Anim.press(it)
+            val detail = (viewModel.room.value as? UiState.Success)?.data
+            if (detail != null) {
+                RoomDetailSheet.newInstance(detail.room) { /* sudah di room */ }
+                    .show(parentFragmentManager, "room-detail")
+            } else {
+                AppToast.show(binding.root, "Room belum terhubung", success = false)
+            }
+        }
         viewModel.join(roomId)
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching { repo.me() }.onSuccess { user ->
@@ -173,7 +180,7 @@ import kotlin.random.Random
                             showSkeleton(false)
                             binding.title.text = "Room belum terhubung"
                             binding.meta.text = ui.message + " Ketuk judul untuk coba lagi."
-                            Toast.makeText(requireContext(), ui.message, Toast.LENGTH_LONG).show()
+                            AppToast.show(binding.root, ui.message, success = false)
                         }
                         UiState.Loading -> {
                             binding.title.text = "Menghubungkan…"
@@ -188,7 +195,7 @@ import kotlin.random.Random
                 } }
                 launch { viewModel.micOn.collect { on -> updateMic(on) } }
                 launch { viewModel.errors.collect { message ->
-                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
+                    AppToast.show(binding.root, message, success = false)
                 } }
                 launch { viewModel.chat.collect { list ->
                     val wasAtBottom = list.isNotEmpty()
@@ -197,20 +204,6 @@ import kotlin.random.Random
                 } }
             }
         }
-    }
-
-    private fun startLanternSwing() {
-        listOf(binding.lanternLeft, binding.lanternRight,
-            binding.lanternAnnounceLeft, binding.lanternAnnounceRight).forEachIndexed { i, lantern ->
-            lantern.pivotY = 0f
-            ObjectAnimator.ofFloat(lantern, View.ROTATION, -3.5f, 3.5f).apply {
-                duration = 2100L + i * 260L
-                repeatCount = ObjectAnimator.INFINITE
-                repeatMode = ObjectAnimator.REVERSE
-                start()
-            }
-        }
-        Anim.pulse(binding.crescent).start()
     }
 
     private fun showSkeleton(show: Boolean) {
@@ -245,15 +238,19 @@ import kotlin.random.Random
         if (_binding == null) return
         val speaking = speakingId != null && speakingId == hostId
         hostRingAnim?.cancel(); hostRingAnim = null
-        if (speaking) hostRingAnim = Anim.ringPulse(binding.crescent)
-        else { binding.crescent.scaleX = 1f; binding.crescent.scaleY = 1f; binding.crescent.alpha = 1f }
+        if (speaking) hostRingAnim = Anim.ringPulse(binding.hostRing)
+        else {
+            binding.hostRing.scaleX = 1f; binding.hostRing.scaleY = 1f
+            binding.hostRing.alpha = 0f
+        }
     }
 
     private fun updateMic(on: Boolean) {
         if (_binding == null) return
         binding.mic.setBackgroundResource(
-            if (on) R.drawable.bg_control_active else R.drawable.bg_gold_pill)
+            if (on) R.drawable.bg_control_active else R.drawable.bg_control)
         binding.micIcon.setImageResource(if (on) R.drawable.ic_mic else R.drawable.ic_mic_off)
+        binding.micIcon.setColorFilter(if (on) 0xFF000000.toInt() else 0xFFF5F5F5.toInt())
         binding.micLabel.text = if (on) "Mic hidup" else "Mic mati"
         micPulse?.cancel(); micPulse = null
         binding.mic.scaleX = 1f; binding.mic.scaleY = 1f
@@ -268,7 +265,7 @@ import kotlin.random.Random
             val size = (34 + Random.nextInt(22)) * resources.displayMetrics.density
             val image = ImageView(requireContext()).apply {
                 setImageResource(icons[i % icons.size])
-                setColorFilter(if (i % 2 == 0) 0xFFE8C476.toInt() else 0xFFFB7185.toInt())
+                setColorFilter(if (i % 2 == 0) 0xFFF5F5F5.toInt() else 0xFFA8A8A8.toInt())
                 layoutParams = FrameLayoutParams(size.toInt(), size.toInt())
             }
             overlay.addView(image)
@@ -279,7 +276,7 @@ import kotlin.random.Random
                 image.postDelayed({ overlay.removeView(image) }, 2100)
             }
         }
-        Toast.makeText(requireContext(), "$giftName terkirim", Toast.LENGTH_SHORT).show()
+        AppToast.show(binding.root, "$giftName terkirim")
     }
     private fun FrameLayoutParams(w: Int, h: Int) =
         android.widget.FrameLayout.LayoutParams(w, h)
