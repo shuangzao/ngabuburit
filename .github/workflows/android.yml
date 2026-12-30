@@ -21,16 +21,16 @@ jobs:
         run: |
           ls -l app/build/outputs/apk/release/
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          cp "$APK" ngabuburit-v0.1.2.apk
+          cp "$APK" ngabuburit-v0.1.3.apk
       - uses: actions/upload-artifact@v4
         with:
           name: ngabuburit-apk
-          path: ngabuburit-v0.1.2.apk
+          path: ngabuburit-v0.1.3.apk
           if-no-files-found: error
       - name: Release APK
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.1.2 >/dev/null 2>&1 || gh release create v0.1.2 --title "Ngabuburit v0.1.2" --notes "Voice room Ramadhan. Backend Laravel-Rust di VPS, tanpa mock data."
-          gh release upload v0.1.2 ngabuburit-v0.1.2.apk --clobber
+          gh release view v0.1.3 >/dev/null 2>&1 || gh release create v0.1.3 --title "Ngabuburit v0.1.3" --notes "Voice room Ramadhan. Backend Laravel-Rust di VPS, tanpa mock data."
+          gh release upload v0.1.3 ngabuburit-v0.1.3.apk --clobber

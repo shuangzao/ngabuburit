@@ -63,10 +63,16 @@ import javax.inject.Inject
             Anim.press(it)
             val text = binding.chatInput.text.toString().trim()
             if (text.isNotEmpty()) {
-                viewModel.send(roomId, text)
                 binding.chatInput.text?.clear()
+                viewModel.send(roomId, text) {
+                    // Gagal kirim: teks kembali, tidak hilang.
+                    if (_binding != null && binding.chatInput.text.isNullOrEmpty()) {
+                        binding.chatInput.setText(text)
+                    }
+                }
             }
         }
+        binding.title.setOnClickListener { viewModel.join(roomId) }
         viewModel.join(roomId)
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching { repo.me() }.onSuccess { user -> signaling.join(roomId, user.id) }
@@ -87,10 +93,19 @@ import javax.inject.Inject
                             binding.meta.text = "${ui.data.room.category} · ${ui.data.room.listeners} pendengar · @${ui.data.room.host.username}"
                             seats.submit(ui.data.members)
                         }
-                        is UiState.Error ->
+                        is UiState.Error -> {
+                            binding.title.text = "Room belum terhubung"
+                            binding.meta.text = ui.message + " Ketuk judul untuk coba lagi."
                             Toast.makeText(requireContext(), ui.message, Toast.LENGTH_LONG).show()
-                        UiState.Loading -> Unit
+                        }
+                        UiState.Loading -> {
+                            binding.title.text = "Menghubungkan…"
+                            binding.meta.text = "Ke server Ngabuburit"
+                        }
                     }
+                } }
+                launch { viewModel.errors.collect { message ->
+                    Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
                 } }
                 launch { viewModel.chat.collect { list ->
                     chat.submit(list)

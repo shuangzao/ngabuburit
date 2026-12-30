@@ -19,3 +19,5 @@ data class RegisterBody(val name: String, val username: String, val password: St
 data class CreateRoomBody(val title: String, val category: String, val description: String)
 data class MessageBody(val body: String)
 data class GiftBody(val gift_id: Long)
+data class IceServer(val urls: Any?, val username: String?, val credential: String?)
+data class IceResponse(val ice_servers: List<IceServer>, val turn_configured: Boolean)

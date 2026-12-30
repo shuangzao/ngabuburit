@@ -11,7 +11,8 @@ sambil menunggu buka puasa.
   Package `com.nezha.ngabuburit`, APK universal armeabi-v7a + arm64-v8a.
 - **Backend**: Laravel-Rust (API + auth + WebSocket signaling voice) di VPS.
   Data asli dari database SQLite backend — tidak ada mock data di aplikasi.
-- **Cloudflare**: STUN/TURN untuk WebRTC, R2 untuk rekaman/avatar.
+- **Cloudflare**: STUN selalu aktif; TURN lewat kredensial berumur pendek dari backend (`CF_TURN_KEY_ID`/`CF_TURN_KEY_SECRET` di env VPS), R2 untuk rekaman/avatar.
+- **Sentry**: project `ngabuburit-android` (org nezha-valkyrie-soft), crash + error room/chat terkirim.
 
 ## Struktur
 

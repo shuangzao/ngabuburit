@@ -17,6 +17,7 @@ import javax.inject.Singleton
     suspend fun createRoom(title: String, category: String, desc: String): Room =
         api.createRoom(CreateRoomBody(title, category, desc)).room
     suspend fun join(id: Long): RoomDetailResponse = api.join(id)
+    suspend fun room(id: Long): RoomDetailResponse = api.room(id)
     suspend fun leave(id: Long) { runCatching { api.leave(id) } }
     suspend fun messages(id: Long): List<ChatMessage> = api.messages(id).messages
     suspend fun sendMessage(id: Long, body: String): List<ChatMessage> =
@@ -24,5 +25,6 @@ import javax.inject.Singleton
     suspend fun gifts(): List<Gift> = api.gifts().gifts
     suspend fun sendGift(roomId: Long, giftId: Long): User =
         api.sendGift(roomId, GiftBody(giftId)).user
+    suspend fun ice(): IceResponse = api.ice()
     suspend fun logout() = session.clear()
 }

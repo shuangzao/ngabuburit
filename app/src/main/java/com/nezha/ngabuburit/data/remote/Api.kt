@@ -13,5 +13,6 @@ interface Api {
     @GET("api/rooms/{id}/messages") suspend fun messages(@Path("id") id: Long): MessagesResponse
     @POST("api/rooms/{id}/messages") suspend fun sendMessage(@Path("id") id: Long, @Body body: MessageBody): MessagesResponse
     @GET("api/gifts") suspend fun gifts(): GiftsResponse
+    @GET("api/ice") suspend fun ice(): IceResponse
     @POST("api/rooms/{id}/gifts") suspend fun sendGift(@Path("id") id: Long, @Body body: GiftBody): GiftSendResponse
 }
