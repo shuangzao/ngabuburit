@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Room Imo Ramadhan: navy malam, emas, lentera, bulan sabit, masjid. Fokus 1 page. -->
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="@drawable/bg_room_night">
     <ImageView android:id="@+id/mosqueBg" android:layout_width="240dp" android:layout_height="96dp"
@@ -51,7 +51,7 @@
                 android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical"
                 android:background="@drawable/bg_gold_pill" android:paddingStart="14dp" android:paddingEnd="10dp">
                 <ImageView android:layout_width="20dp" android:layout_height="20dp"
-                    android:src="@drawable/ic_trophy" android:contentDescription="@null" android:tint="@color/gold"/>
+                    android:src="@drawable/ic_trophy" android:contentDescription="@null" app:tint="@color/gold"/>
                 <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                     android:layout_marginStart="8dp" android:text="Peringkat Per Jam" android:textColor="@color/text"
                     android:textSize="13sp" android:maxLines="1"/>
@@ -71,7 +71,7 @@
                     android:layout_weight="1" android:layout_marginStart="7dp" android:textColor="@color/text"
                     android:textSize="13sp" android:maxLines="1" android:ellipsize="end"/>
                 <ImageView android:layout_width="19dp" android:layout_height="19dp"
-                    android:src="@drawable/ic_crown" android:contentDescription="@null" android:tint="@color/gold"/>
+                    android:src="@drawable/ic_crown" android:contentDescription="@null" app:tint="@color/gold"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:layout_marginStart="3dp" android:text="›" android:textColor="@color/muted" android:textSize="17sp"/>
             </LinearLayout>
@@ -109,12 +109,12 @@
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:orientation="horizontal" android:gravity="center_vertical">
                     <ImageView android:layout_width="22dp" android:layout_height="22dp"
-                        android:src="@drawable/ic_megaphone" android:contentDescription="@null" android:tint="#38BDF8"/>
+                        android:src="@drawable/ic_megaphone" android:contentDescription="@null" app:tint="#38BDF8"/>
                     <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
                         android:layout_marginStart="8dp" android:text="Harap perhatikan:" android:textColor="#38BDF8"
                         android:textSize="15sp" android:textStyle="bold"/>
                     <ImageView android:layout_width="22dp" android:layout_height="22dp"
-                        android:src="@drawable/ic_shield_check" android:contentDescription="@null" android:tint="#38BDF8"/>
+                        android:src="@drawable/ic_shield_check" android:contentDescription="@null" app:tint="#38BDF8"/>
                 </LinearLayout>
                 <TextView android:id="@+id/announceText" android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:layout_marginTop="8dp" android:textColor="@color/text" android:textSize="13sp"
@@ -165,7 +165,7 @@
             <FrameLayout android:id="@+id/attach" android:layout_width="50dp" android:layout_height="50dp"
                 android:background="@drawable/bg_input_night">
                 <ImageView android:layout_width="23dp" android:layout_height="23dp" android:layout_gravity="center"
-                    android:src="@drawable/ic_paperclip" android:contentDescription="Lampiran" android:tint="@color/purple"/>
+                    android:src="@drawable/ic_paperclip" android:contentDescription="Lampiran" app:tint="@color/purple"/>
             </FrameLayout>
             <LinearLayout android:layout_width="0dp" android:layout_height="50dp" android:layout_weight="1"
                 android:layout_marginStart="10dp" android:orientation="horizontal" android:gravity="center_vertical"
@@ -175,18 +175,18 @@
                     android:textColor="@color/text" android:textColorHint="@color/muted" android:maxLines="1"/>
                 <FrameLayout android:id="@+id/emoji" android:layout_width="40dp" android:layout_height="40dp">
                     <ImageView android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center"
-                        android:src="@drawable/ic_smile" android:contentDescription="Emoji" android:tint="@color/muted"/>
+                        android:src="@drawable/ic_smile" android:contentDescription="Emoji" app:tint="@color/muted"/>
                 </FrameLayout>
                 <View android:layout_width="1dp" android:layout_height="26dp" android:background="@color/hairline"/>
                 <FrameLayout android:id="@+id/gift" android:layout_width="44dp" android:layout_height="40dp">
                     <ImageView android:layout_width="25dp" android:layout_height="25dp" android:layout_gravity="center"
-                        android:src="@drawable/ic_gift" android:contentDescription="Kirim gift" android:tint="@color/purple"/>
+                        android:src="@drawable/ic_gift" android:contentDescription="Kirim gift" app:tint="@color/purple"/>
                 </FrameLayout>
             </LinearLayout>
             <FrameLayout android:id="@+id/send" android:layout_width="56dp" android:layout_height="56dp"
                 android:layout_marginStart="10dp" android:background="@drawable/bg_send">
                 <ImageView android:layout_width="26dp" android:layout_height="26dp" android:layout_gravity="center"
-                    android:src="@drawable/ic_send_horizontal" android:contentDescription="Kirim" android:tint="#FFFFFF"/>
+                    android:src="@drawable/ic_send_horizontal" android:contentDescription="Kirim" app:tint="#FFFFFF"/>
             </FrameLayout>
         </LinearLayout>
     </LinearLayout>
