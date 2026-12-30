@@ -9,6 +9,12 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.credentials.CredentialManager
+import androidx.credentials.GetCredentialRequest
+import androidx.credentials.exceptions.GetCredentialException
+import com.google.android.libraries.identity.googleid.GetGoogleIdOption
+import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.nezha.ngabuburit.BuildConfig
 import com.nezha.ngabuburit.core.animation.Anim
 import com.nezha.ngabuburit.databinding.FragmentAuthBinding
 import com.nezha.ngabuburit.ui.MainActivity
@@ -41,10 +47,16 @@ import kotlinx.coroutines.launch
                 binding.nameInput.text.toString().trim(), username, password)
             else viewModel.login(username, password)
         }
+        binding.googleButton.setOnClickListener {
+            Anim.press(it)
+            loginWithGoogle()
+        }
         viewLifecycleOwner.lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.state.collect { ui ->
                     binding.submit.isEnabled = ui !is UiState.Loading
+                    binding.googleButton.isEnabled = ui !is UiState.Loading
+                    binding.googleButton.alpha = if (ui is UiState.Loading) 0.5f else 1f
                     when (ui) {
                         is UiState.Success -> {
                             AppToast.show(binding.root, "Selamat datang di Ngabuburit")
@@ -56,6 +68,41 @@ import kotlinx.coroutines.launch
                         }
                         else -> binding.error.isVisible = false
                     }
+                }
+            }
+        }
+    }
+    /** Login Google via Credential Manager; ID token diverifikasi backend. */
+    private fun loginWithGoogle() {
+        val clientId = BuildConfig.GOOGLE_WEB_CLIENT_ID
+        if (clientId.isBlank()) {
+            AppToast.show(binding.root,
+                "Login Google belum dikonfigurasi di Google Console", success = false)
+            return
+        }
+        val option = GetGoogleIdOption.Builder()
+            .setFilterByAuthorizedAccounts(false)
+            .setServerClientId(clientId)
+            .setAutoSelectEnabled(false)
+            .build()
+        val request = GetCredentialRequest.Builder()
+            .addCredentialOption(option)
+            .build()
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching {
+                CredentialManager.create(requireContext())
+                    .getCredential(requireActivity(), request)
+            }.onSuccess { result ->
+                val credential = runCatching {
+                    GoogleIdTokenCredential.createFrom(result.credential.data)
+                }.getOrNull()
+                if (credential != null) viewModel.google(credential.idToken)
+                else if (_binding != null) AppToast.show(binding.root,
+                    "Kredensial Google tidak dikenali", success = false)
+            }.onFailure { e ->
+                if (_binding != null && e is GetCredentialException) {
+                    AppToast.show(binding.root,
+                        "Login Google dibatalkan atau tidak tersedia", success = false)
                 }
             }
         }

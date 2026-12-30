@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
+import android.view.MotionEvent
 import android.view.ViewGroup
 import android.widget.ImageView
 import androidx.core.content.ContextCompat
@@ -20,12 +21,16 @@ import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.transition.ChangeBounds
 import androidx.transition.ChangeTransform
+import androidx.transition.AutoTransition
+import androidx.transition.TransitionManager
 import androidx.transition.TransitionSet
 import com.nezha.ngabuburit.R
 import com.nezha.ngabuburit.core.animation.Anim
 import com.nezha.ngabuburit.core.animation.giftFloat
 import com.nezha.ngabuburit.core.animation.ringPulse
+import com.nezha.ngabuburit.core.animation.rotateTo
 import com.nezha.ngabuburit.core.animation.shimmer
+import com.nezha.ngabuburit.core.animation.waveRings
 import com.nezha.ngabuburit.core.signaling.SignalingClient
 import com.nezha.ngabuburit.data.Repository
 import com.nezha.ngabuburit.data.model.RoomDetailResponse
@@ -51,6 +56,11 @@ import kotlin.random.Random
     private var hostRingAnim: AnimatorSet? = null
     private var shimmerAnim: ObjectAnimator? = null
     private var micPulse: ObjectAnimator? = null
+    private var hostWaveAnim: AnimatorSet? = null
+    private var miniWaveAnim: AnimatorSet? = null
+    private var focusChat = false
+    private var chatAtBottom = true
+    private var lastChatCount = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,7 +73,23 @@ import kotlin.random.Random
     }
     override fun onViewCreated(view: View, state: Bundle?) {
         binding.headerAvatar.transitionName = "room-avatar-$roomId"
-        val seats = SeatAdapter()
+        binding.title.transitionName = "room-title-$roomId"
+        val seats = SeatAdapter { member, position ->
+            if (member == null) {
+                val raised = viewModel.toggleHand()
+                binding.hand.setBackgroundResource(
+                    if (raised) R.drawable.bg_control_active else R.drawable.bg_control)
+                binding.handIcon.setColorFilter(
+                    if (raised) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
+                signaling.send("hand", JSONObject().put("raised", raised))
+                AppToast.show(binding.root,
+                    if (raised) "Kursi ${position + 1} diminta, tangan diangkat" else "Tangan diturunkan")
+            } else {
+                val detail = (viewModel.room.value as? UiState.Success)?.data
+                MembersSheet.newInstance(detail?.members.orEmpty(), detail?.room?.host?.id ?: -1)
+                    .show(parentFragmentManager, "members")
+            }
+        }
         binding.seatGrid.layoutManager = GridLayoutManager(requireContext(), 5)
         binding.seatGrid.adapter = seats
         val chat = ChatAdapter()
@@ -89,7 +115,7 @@ import kotlin.random.Random
             binding.hand.setBackgroundResource(
                 if (raised) R.drawable.bg_control_active else R.drawable.bg_control)
             binding.handIcon.setColorFilter(
-                if (raised) 0xFF000000.toInt() else 0xFFF5F5F5.toInt())
+                if (raised) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
             signaling.send("hand", JSONObject().put("raised", raised))
             AppToast.show(binding.root,
                 if (raised) "Tangan diangkat, menunggu host" else "Tangan diturunkan")
@@ -120,11 +146,16 @@ import kotlin.random.Random
             }
         }
         binding.title.setOnClickListener { viewModel.join(roomId) }
-        binding.announceMore.setOnClickListener {
+        binding.announceText.maxLines = 2
+        val toggleAnnounce = View.OnClickListener {
+            TransitionManager.beginDelayedTransition(
+                binding.root as ViewGroup, AutoTransition().setDuration(300))
             val expanded = binding.announceText.maxLines == Int.MAX_VALUE
-            binding.announceText.maxLines = if (expanded) 3 else Int.MAX_VALUE
+            binding.announceText.maxLines = if (expanded) 2 else Int.MAX_VALUE
             binding.announceMore.text = if (expanded) "Baca selengkapnya" else "Tutup"
         }
+        binding.announceMore.setOnClickListener(toggleAnnounce)
+        binding.announce.setOnClickListener(toggleAnnounce)
         binding.emoji.setOnClickListener {
             Anim.press(it)
             binding.chatInput.append("🙂")
@@ -151,6 +182,7 @@ import kotlin.random.Random
                 AppToast.show(binding.root, "Room belum terhubung", success = false)
             }
         }
+        setupChatCollapse(chat)
         viewModel.join(roomId)
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching { repo.me() }.onSuccess { user ->
@@ -159,6 +191,13 @@ import kotlin.random.Random
                     binding.bannerAvatar.text = user.name.take(1).uppercase()
                     binding.bannerText.text = "${user.name}  masuk ke ruang"
                     Anim.enter(binding.joinBanner)
+                    binding.joinBanner.postDelayed({
+                        if (_binding != null && !focusChat) {
+                            TransitionManager.beginDelayedTransition(
+                                binding.root as ViewGroup, AutoTransition().setDuration(350))
+                            binding.joinBanner.isVisible = false
+                        }
+                    }, 4500)
                 }
             }
         }
@@ -198,9 +237,18 @@ import kotlin.random.Random
                     AppToast.show(binding.root, message, success = false)
                 } }
                 launch { viewModel.chat.collect { list ->
-                    val wasAtBottom = list.isNotEmpty()
+                    val grew = list.size > lastChatCount
+                    lastChatCount = list.size
                     chat.submit(list)
-                    if (wasAtBottom) binding.chatList.scrollToPosition(list.lastIndex)
+                    binding.chatCount.text = list.size.toString()
+                    binding.chatEmpty.isVisible = list.isEmpty()
+                    if (list.isNotEmpty() && (chatAtBottom || !grew)) {
+                        binding.chatList.scrollToPosition(list.lastIndex)
+                        binding.newMsgPill.isVisible = false
+                    } else if (grew && list.isNotEmpty()) {
+                        binding.newMsgPill.isVisible = true
+                        Anim.enter(binding.newMsgPill)
+                    }
                 } }
             }
         }
@@ -223,6 +271,9 @@ import kotlin.random.Random
         binding.headerAvatar.text = room.host.name.take(1).uppercase()
         binding.rankAvatar.text = room.host.name.take(1).uppercase()
         binding.rankName.text = "${room.host.name} Posisi Teratas"
+        binding.miniAvatar.text = room.host.name.take(1).uppercase()
+        binding.miniTitle.text = room.title
+        binding.miniMeta.text = "Anggota: ${detail.members.size} · ${room.category} · ketuk untuk buka panggung"
         if (binding.bannerText.text.isNullOrBlank()) {
             binding.bannerAvatar.text = room.host.name.take(1).uppercase()
             binding.bannerText.text = "${room.host.name}  masuk ke ruang"
@@ -237,11 +288,78 @@ import kotlin.random.Random
     private fun updateHostSpeaking(speakingId: Long?) {
         if (_binding == null) return
         val speaking = speakingId != null && speakingId == hostId
-        hostRingAnim?.cancel(); hostRingAnim = null
-        if (speaking) hostRingAnim = Anim.ringPulse(binding.hostRing)
-        else {
+        hostRingAnim?.cancel(); hostWaveAnim?.cancel(); miniWaveAnim?.cancel(); hostRingAnim = null
+        hostWaveAnim?.cancel(); hostWaveAnim = null
+        miniWaveAnim?.cancel(); miniWaveAnim = null
+        if (speaking) {
+            hostRingAnim = Anim.ringPulse(binding.hostRing)
+            hostWaveAnim = Anim.waveRings(listOf(binding.hostWave1, binding.hostWave2))
+            miniWaveAnim = Anim.waveRings(listOf(binding.miniWave))
+        } else {
             binding.hostRing.scaleX = 1f; binding.hostRing.scaleY = 1f
             binding.hostRing.alpha = 0f
+            binding.hostWave1.alpha = 0f; binding.hostWave2.alpha = 0f
+            binding.miniWave.alpha = 0f
+        }
+    }
+
+    /** Collapse/expand panggung agar live chat mudah dilihat.
+        Ketuk header chat / strip mini, atau geser header ke atas/bawah. */
+    private fun setupChatCollapse(chat: ChatAdapter) {
+        val toggle = View.OnClickListener { Anim.press(it); setFocusChat(!focusChat) }
+        binding.chatHeader.setOnClickListener(toggle)
+        binding.miniStage.setOnClickListener { Anim.press(it); setFocusChat(false) }
+        var downY = 0f
+        binding.chatHeader.setOnTouchListener { v, event ->
+            when (event.actionMasked) {
+                MotionEvent.ACTION_DOWN -> { downY = event.rawY; false }
+                MotionEvent.ACTION_UP -> {
+                    val dy = event.rawY - downY
+                    if (dy < -48f && !focusChat) { setFocusChat(true); true }
+                    else if (dy > 48f && focusChat) { setFocusChat(false); true }
+                    else false
+                }
+                else -> false
+            }
+        }
+        binding.chatInput.setOnFocusChangeListener { _, hasFocus ->
+            if (hasFocus && !focusChat) setFocusChat(true)
+        }
+        binding.chatList.addOnScrollListener(object :
+            androidx.recyclerview.widget.RecyclerView.OnScrollListener() {
+            override fun onScrolled(
+                rv: androidx.recyclerview.widget.RecyclerView, dx: Int, dy: Int
+            ) {
+                chatAtBottom = !rv.canScrollVertically(1)
+                if (chatAtBottom) binding.newMsgPill.isVisible = false
+            }
+        })
+        binding.newMsgPill.setOnClickListener {
+            Anim.press(it)
+            if (chat.itemCount > 0) {
+                binding.chatList.smoothScrollToPosition(chat.itemCount - 1)
+            }
+            binding.newMsgPill.isVisible = false
+            chatAtBottom = true
+        }
+    }
+
+    private fun setFocusChat(focus: Boolean) {
+        if (_binding == null || focusChat == focus) return
+        focusChat = focus
+        TransitionManager.beginDelayedTransition(
+            binding.root as ViewGroup,
+            AutoTransition().setDuration(380)
+                .setInterpolator(android.view.animation.DecelerateInterpolator()))
+        binding.stageSection.isVisible = !focus
+        binding.miniStage.isVisible = focus
+        binding.chatModeLabel.text = if (focus) "Lihat panggung" else "Fokus chat"
+        Anim.rotateTo(binding.chatChevron, if (focus) 180f else 0f)
+        if (focus) {
+            Anim.enter(binding.miniStage)
+            binding.chatList.post {
+                if (lastChatCount > 0) binding.chatList.scrollToPosition(lastChatCount - 1)
+            }
         }
     }
 
@@ -250,7 +368,7 @@ import kotlin.random.Random
         binding.mic.setBackgroundResource(
             if (on) R.drawable.bg_control_active else R.drawable.bg_control)
         binding.micIcon.setImageResource(if (on) R.drawable.ic_mic else R.drawable.ic_mic_off)
-        binding.micIcon.setColorFilter(if (on) 0xFF000000.toInt() else 0xFFF5F5F5.toInt())
+        binding.micIcon.setColorFilter(if (on) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
         binding.micLabel.text = if (on) "Mic hidup" else "Mic mati"
         micPulse?.cancel(); micPulse = null
         binding.mic.scaleX = 1f; binding.mic.scaleY = 1f
@@ -265,7 +383,7 @@ import kotlin.random.Random
             val size = (34 + Random.nextInt(22)) * resources.displayMetrics.density
             val image = ImageView(requireContext()).apply {
                 setImageResource(icons[i % icons.size])
-                setColorFilter(if (i % 2 == 0) 0xFFF5F5F5.toInt() else 0xFFA8A8A8.toInt())
+                setColorFilter(if (i % 2 == 0) 0xFF000000.toInt() else 0xFF999999.toInt())
                 layoutParams = FrameLayoutParams(size.toInt(), size.toInt())
             }
             overlay.addView(image)
@@ -282,7 +400,7 @@ import kotlin.random.Random
         android.widget.FrameLayout.LayoutParams(w, h)
 
     override fun onDestroyView() {
-        hostRingAnim?.cancel()
+        hostRingAnim?.cancel(); hostWaveAnim?.cancel(); miniWaveAnim?.cancel()
         shimmerAnim?.cancel(); micPulse?.cancel()
         signaling.close()
         viewModel.leave(roomId)

@@ -34,6 +34,8 @@ pub fn init() {
           name TEXT NOT NULL,
           username TEXT NOT NULL UNIQUE,
           password_hash TEXT NOT NULL,
+          google_sub TEXT,
+          email TEXT,
           coins INTEGER NOT NULL DEFAULT 100,
           level INTEGER NOT NULL DEFAULT 1,
           created_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -97,6 +99,9 @@ pub fn init() {
         ",
     )
     .expect("init schema");
+    for column in ["google_sub", "email"] {
+        let _ = c.execute(&format!("ALTER TABLE users ADD COLUMN {column} TEXT"), []);
+    }
 }
 
 pub fn user_by_token(token: &str) -> Option<serde_json::Value> {

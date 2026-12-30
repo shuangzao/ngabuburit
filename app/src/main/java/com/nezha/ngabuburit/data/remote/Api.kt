@@ -4,6 +4,7 @@ import retrofit2.http.*
 interface Api {
     @POST("api/auth/login") suspend fun login(@Body body: LoginBody): AuthResponse
     @POST("api/auth/register") suspend fun register(@Body body: RegisterBody): AuthResponse
+    @POST("api/auth/google") suspend fun google(@Body body: GoogleBody): AuthResponse
     @GET("api/me") suspend fun me(): MeResponse
     @GET("api/rooms") suspend fun rooms(): RoomsResponse
     @POST("api/rooms") suspend fun createRoom(@Body body: CreateRoomBody): RoomDetailResponse

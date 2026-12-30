@@ -39,7 +39,7 @@ import kotlinx.coroutines.launch
 
     override fun onViewCreated(view: View, state: Bundle?) {
         val adapter = RoomAdapter(
-            onClick = { room, avatar -> (activity as? MainActivity)?.openRoom(room.id, avatar) },
+            onClick = { room, avatar, title -> (activity as? MainActivity)?.openRoom(room.id, avatar, title) },
             onMore = { room ->
                 RoomDetailSheet.newInstance(room) { id ->
                     (activity as? MainActivity)?.openRoom(id)

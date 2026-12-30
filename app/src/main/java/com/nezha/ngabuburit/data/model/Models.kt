@@ -15,6 +15,7 @@ data class Gift(val id: Long, val name: String, val icon: String, val price: Lon
 data class GiftsResponse(val gifts: List<Gift>)
 data class GiftSendResponse(val ok: Boolean, val user: User)
 data class LoginBody(val username: String, val password: String)
+data class GoogleBody(val id_token: String)
 data class RegisterBody(val name: String, val username: String, val password: String)
 data class CreateRoomBody(val title: String, val category: String, val description: String)
 data class MessageBody(val body: String)

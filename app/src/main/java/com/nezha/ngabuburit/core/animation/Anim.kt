@@ -56,3 +56,28 @@ fun Anim.giftFloat(view: View, driftX: Float) {
                 .setInterpolator(DecelerateInterpolator()).start()
         }.start()
 }
+
+/** Wave bicara: ring konsentris mengembang bergelombang dari avatar. */
+fun Anim.waveRings(rings: List<View>): android.animation.AnimatorSet {
+    val animators = rings.flatMapIndexed { i, ring ->
+        ring.alpha = 0f
+        val sx = ObjectAnimator.ofFloat(ring, View.SCALE_X, 0.82f, 1.28f)
+        val sy = ObjectAnimator.ofFloat(ring, View.SCALE_Y, 0.82f, 1.28f)
+        val alpha = ObjectAnimator.ofFloat(ring, View.ALPHA, 0.75f, 0f)
+        listOf(sx, sy, alpha).onEach {
+            it.duration = 1500
+            it.startDelay = i * 380L
+            it.repeatCount = ObjectAnimator.INFINITE
+            it.interpolator = DecelerateInterpolator()
+        }
+    }
+    return android.animation.AnimatorSet().apply {
+        playTogether(animators); start()
+    }
+}
+
+/** Putar chevron collapse/expand dengan overshoot halus. */
+fun Anim.rotateTo(view: View, degrees: Float) {
+    view.animate().rotation(degrees).setDuration(320)
+        .setInterpolator(OvershootInterpolator(1.4f)).start()
+}

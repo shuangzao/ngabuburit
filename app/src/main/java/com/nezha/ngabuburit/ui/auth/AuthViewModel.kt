@@ -14,6 +14,7 @@ import javax.inject.Inject
     private val _state = MutableStateFlow<UiState<User>?>(null)
     val state: StateFlow<UiState<User>?> = _state
     fun login(username: String, password: String) = run { repo.login(username, password) }
+    fun google(idToken: String) = run { repo.googleLogin(idToken) }
     fun register(name: String, username: String, password: String) =
         run { repo.register(name, username, password) }
     private fun run(block: suspend () -> User) { viewModelScope.launch {

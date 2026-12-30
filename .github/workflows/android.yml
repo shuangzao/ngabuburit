@@ -13,7 +13,20 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: "17" }
       - uses: gradle/actions/setup-gradle@v4
+      - name: Siapkan keystore permanen
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/ngabuburit-release.p12"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/ngabuburit-release.p12" >> "$GITHUB_ENV"
+          fi
       - name: Build APK release universal
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          GOOGLE_WEB_CLIENT_ID: ${{ secrets.GOOGLE_WEB_CLIENT_ID }}
         run: |
           chmod +x gradlew
           set +e
@@ -29,16 +42,17 @@ jobs:
         run: |
           ls -l app/build/outputs/apk/release/
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          cp "$APK" ngabuburit-v0.1.6.apk
+          cp "$APK" ngabuburit-v0.1.7.apk
+          unzip -l ngabuburit-v0.1.7.apk | grep -E "lib/(armeabi-v7a|arm64-v8a)" || true
       - uses: actions/upload-artifact@v4
         with:
           name: ngabuburit-apk
-          path: ngabuburit-v0.1.6.apk
+          path: ngabuburit-v0.1.7.apk
           if-no-files-found: error
       - name: Release APK
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.1.6 >/dev/null 2>&1 || gh release create v0.1.6 --title "Ngabuburit v0.1.6" --notes "Redesign full Threads plain hitam-putih: Explore cari+kategori, sheet modal detail room/peringkat/gift/pengaturan/update/konfirmasi, toast custom, tab Untukmu/Live. Backend Laravel-Rust VPS tanpa mock data."
-          gh release upload v0.1.6 ngabuburit-v0.1.6.apk --clobber
+          gh release view v0.1.7 >/dev/null 2>&1 || gh release create v0.1.7 --title "Ngabuburit v0.1.7" --notes "Room interaktif collapse/expand fokus live chat, strip panggung mini, pill pesan baru, wave avatar saat bicara, default light mode Threads, login Google (Credential Manager), popup updater anti-cache, keystore permanen. Backend Laravel-Rust VPS tanpa mock data."
+          gh release upload v0.1.7 ngabuburit-v0.1.7.apk --clobber

@@ -139,6 +139,81 @@ pub async fn login(request: Request) -> Response {
     }
 }
 
+/// Login Google: ID token dari Credential Manager diverifikasi ke Google
+/// (tokeninfo), audience harus GOOGLE_WEB_CLIENT_ID di env VPS.
+/// Akun dicari dari google_sub, lalu email, kalau belum ada dibuatkan.
+pub async fn google_login(request: Request) -> Response {
+    let client_id = std::env::var("GOOGLE_WEB_CLIENT_ID").unwrap_or_default();
+    if client_id.trim().is_empty() {
+        return resp(503, json!({"message":"Login Google belum dikonfigurasi di server."}));
+    }
+    let body = body_json(&request);
+    let id_token = body["id_token"].as_str().unwrap_or_default().trim();
+    if id_token.is_empty() {
+        return resp(422, json!({"message":"Token Google kosong."}));
+    }
+    let verified = reqwest::Client::new()
+        .get(format!("https://oauth2.googleapis.com/tokeninfo?id_token={id_token}"))
+        .send()
+        .await
+        .ok()
+        .filter(|r| r.status().is_success());
+    let Some(response) = verified else {
+        return resp(401, json!({"message":"Token Google tidak valid."}));
+    };
+    let Ok(claims) = response.json::<Value>().await else {
+        return resp(401, json!({"message":"Token Google tidak valid."}));
+    };
+    let aud_ok = claims["aud"].as_str() == Some(client_id.trim());
+    let email = claims["email"].as_str().unwrap_or_default().trim().to_lowercase();
+    let email_ok = claims["email_verified"].as_str() == Some("true")
+        || claims["email_verified"].as_bool() == Some(true);
+    let sub = claims["sub"].as_str().unwrap_or_default().trim().to_string();
+    if !aud_ok || !email_ok || sub.is_empty() || email.is_empty() {
+        return resp(401, json!({"message":"Akun Google tidak terverifikasi."}));
+    }
+    let name = claims["name"].as_str().unwrap_or_default().trim();
+    let name = if name.is_empty() { email.split('@').next().unwrap_or("Pengguna") } else { name };
+    let c = db::conn();
+    let existing: Option<i64> = c.query_row(
+        "SELECT id FROM users WHERE google_sub=?1", params![sub], |r| r.get(0)).ok()
+        .or_else(|| c.query_row(
+            "SELECT id FROM users WHERE email=?1", params![email], |r| r.get(0)).ok());
+    let user_id = match existing {
+        Some(id) => {
+            let _ = c.execute(
+                "UPDATE users SET google_sub=?1,email=?2,updated_at=datetime('now') WHERE id=?3",
+                params![sub, email, id]);
+            id
+        }
+        None => {
+            let base: String = email.split('@').next().unwrap_or("pengguna")
+                .chars().filter(|ch| ch.is_ascii_alphanumeric() || *ch == '_' || *ch == '.')
+                .collect();
+            let base = if base.len() < 3 { format!("{base}user") } else { base };
+            let mut username = base.clone();
+            let mut suffix = 1;
+            loop {
+                let taken: bool = c.query_row(
+                    "SELECT COUNT(*) FROM users WHERE username=?1",
+                    params![username], |r| r.get::<_, i64>(0))
+                    .map(|n| n > 0).unwrap_or(false);
+                if !taken { break; }
+                suffix += 1;
+                username = format!("{base}{suffix}");
+            }
+            let unusable = hash_password(&format!("google:{sub}:{}", sha256_hex(&sub)));
+            match c.execute(
+                "INSERT INTO users(name,username,password_hash,google_sub,email,created_at,updated_at) VALUES(?1,?2,?3,?4,?5,datetime('now'),datetime('now'))",
+                params![name, username, unusable, sub, email]) {
+                Ok(_) => c.last_insert_rowid(),
+                Err(_) => return resp(409, json!({"message":"Akun Google gagal dibuat."})),
+            }
+        }
+    };
+    resp(200, json!({"token":issue_token(user_id),"user":user_json(&c,user_id)}))
+}
+
 pub async fn me(request: Request) -> Response {
     match auth(&request) {
         Some(user) => resp(200, json!({"user": user})),

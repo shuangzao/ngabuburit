@@ -47,6 +47,11 @@ import javax.inject.Inject
         }
         checkAuth()
     }
+    override fun onResume() {
+        super.onResume()
+        // Popup update juga saat aplikasi dibuka kembali, bukan cuma login.
+        Updater.check(this, lifecycleScope, supportFragmentManager)
+    }
     /** Auth guard: nothing behind the gate renders until the token is
         validated against the backend. No token or 401 -> login. */
     private fun checkAuth() {
@@ -88,11 +93,12 @@ import javax.inject.Inject
         binding.bottomNav.isVisible = false
         supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         replace(AuthFragment(), animate = true)
+        Updater.check(this, lifecycleScope, supportFragmentManager)
     }
     fun onLoggedIn() = enterApp()
     fun selectExplore() = selectTab(1)
     fun onLoggedOut() = showAuth()
-    fun openRoom(roomId: Long, sharedAvatar: View? = null) {
+    fun openRoom(roomId: Long, sharedAvatar: View? = null, sharedTitle: View? = null) {
         if (!authenticated) { showAuth(); return }
         // Room fokus 1 page: bottom nav sembunyi selama di room.
         binding.bottomNav.isVisible = false
@@ -102,6 +108,10 @@ import javax.inject.Inject
         if (sharedAvatar != null) {
             sharedAvatar.transitionName = "room-avatar-$roomId"
             tx.addSharedElement(sharedAvatar, sharedAvatar.transitionName)
+        }
+        if (sharedTitle != null) {
+            sharedTitle.transitionName = "room-title-$roomId"
+            tx.addSharedElement(sharedTitle, sharedTitle.transitionName)
         }
         tx.replace(R.id.container, RoomFragment.newInstance(roomId))
             .addToBackStack("room").commit()
@@ -113,7 +123,7 @@ import javax.inject.Inject
         supportFragmentManager.popBackStack(null, FragmentManager.POP_BACK_STACK_INCLUSIVE)
         val tabs = listOf(binding.navHome, binding.navExplore, binding.navCreate, binding.navProfile)
         tabs.forEachIndexed { index, view ->
-            view.setColorFilter(Color.parseColor(if (index == tab) "#F5F5F5" else "#777777"))
+            view.setColorFilter(Color.parseColor(if (index == tab) "#000000" else "#999999"))
             view.alpha = if (index == tab) 1f else 0.7f
         }
         movePill(tabs[tab])

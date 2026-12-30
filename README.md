@@ -6,7 +6,7 @@ sambil menunggu buka puasa.
 ## Stack
 
 - **Android**: XML + Kotlin hybrid (dominan XML, programmatic seperlunya),
-  100% Threads UI (hitam-putih, hairline, tipografi bold), full animation,
+  100% Threads UI default light mode (putih-hitam-abu, hairline, tipografi bold), full animation,
   Hilt, ViewModel + StateFlow, Retrofit/OkHttp, DataStore.
   Package `com.nezha.ngabuburit`, APK universal armeabi-v7a + arm64-v8a.
 - **Backend**: Laravel-Rust (API + auth + WebSocket signaling voice) di VPS.
@@ -26,6 +26,6 @@ sambil menunggu buka puasa.
 
 Base: `http://109.123.235.168:30043/ngabuburit` · Signaling WS: `ws://109.123.235.168:30043/ngabuburit-ws`
 
-`POST /api/auth/register|login`, `GET /api/me`, `GET|POST /api/rooms`,
+`POST /api/auth/register|login|google`, `GET /api/me`, `GET|POST /api/rooms`,
 `GET /api/rooms/{id}`, `POST /api/rooms/{id}/join|leave|messages|gifts`,
 `GET /api/gifts`, `GET /api/ice`

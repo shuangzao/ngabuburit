@@ -7,6 +7,8 @@ pub struct User {
     pub name: String,
     pub username: String,
     pub password_hash: String,
+    pub google_sub: Option<String>,
+    pub email: Option<String>,
     #[default]
     pub coins: i64,
     #[default]

@@ -12,7 +12,7 @@ import com.nezha.ngabuburit.ui.room.component.AvatarColors
 
 /** Baris room gaya post Threads, dipakai Beranda dan Explore. */
 class RoomAdapter(
-    private val onClick: (Room, View) -> Unit,
+    private val onClick: (Room, View, View) -> Unit,
     private val onMore: (Room) -> Unit = {}
 ) : RecyclerView.Adapter<RoomAdapter.Holder>() {
     private var items: List<Room> = emptyList()
@@ -41,8 +41,8 @@ class RoomAdapter(
             liveBadge.isVisible = room.is_live
             meta.text = "${room.category}  ·  ${room.listeners} pendengar"
             host.text = "${room.host.name}  @${room.host.username}"
-            root.setOnClickListener { Anim.press(root); onClick(room, avatar) }
-            joinLabel.setOnClickListener { Anim.press(it); onClick(room, avatar) }
+            root.setOnClickListener { Anim.press(root); onClick(room, avatar, title) }
+            joinLabel.setOnClickListener { Anim.press(it); onClick(room, avatar, title) }
             more.setOnClickListener { Anim.press(it); onMore(room) }
             if (position >= animateFrom) Anim.enter(root, (position - animateFrom) * 50L)
             else { root.alpha = 1f; root.translationY = 0f }

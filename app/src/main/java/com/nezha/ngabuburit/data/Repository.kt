@@ -12,6 +12,9 @@ import javax.inject.Singleton
     suspend fun register(name: String, username: String, password: String): User {
         val res = api.register(RegisterBody(name, username, password)); session.save(res.token); return res.user
     }
+    suspend fun googleLogin(idToken: String): User {
+        val res = api.google(GoogleBody(idToken)); session.save(res.token); return res.user
+    }
     suspend fun me(): User = api.me().user
     suspend fun rooms(): List<Room> = api.rooms().rooms
     suspend fun createRoom(title: String, category: String, desc: String): Room =

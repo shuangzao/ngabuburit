@@ -69,7 +69,7 @@ import javax.inject.Inject
     }
 
     private fun checkUpdate() {
-        Updater.check(requireContext(), viewLifecycleOwner.lifecycleScope, parentFragmentManager) {
+        Updater.check(requireContext(), viewLifecycleOwner.lifecycleScope, parentFragmentManager, force = true) {
             if (_binding != null) AppToast.show(binding.root, "Sudah versi terbaru")
         }
     }

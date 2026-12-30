@@ -22,6 +22,8 @@ media = "1.7.0"
 sentry = "8.69.1"
 gson = "2.11.0"
 transition = "1.5.0"
+credentials = "1.3.0"
+googleid = "1.1.1"
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
@@ -49,6 +51,9 @@ androidx-media = { group = "androidx.media", name = "media", version.ref = "medi
 sentry-android-core = { group = "io.sentry", name = "sentry-android-core", version.ref = "sentry" }
 gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
 androidx-transition = { group = "androidx.transition", name = "transition", version.ref = "transition" }
+androidx-credentials = { group = "androidx.credentials", name = "credentials", version.ref = "credentials" }
+androidx-credentials-play-services = { group = "androidx.credentials", name = "credentials-play-services-auth", version.ref = "credentials" }
+googleid = { group = "com.google.android.libraries.identity.googleid", name = "googleid", version.ref = "googleid" }
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }

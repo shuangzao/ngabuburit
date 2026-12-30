@@ -5,6 +5,7 @@ pub fn routes(route: &mut Router) {
     route.get("/api/health", handlers::health);
     route.post("/api/auth/register", handlers::register);
     route.post("/api/auth/login", handlers::login);
+    route.post("/api/auth/google", handlers::google_login);
     route.get("/api/me", handlers::me);
     route.get("/api/rooms", handlers::rooms);
     route.post("/api/rooms", handlers::create_room);
