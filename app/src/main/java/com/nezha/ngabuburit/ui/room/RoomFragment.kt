@@ -24,7 +24,6 @@ import androidx.transition.ChangeTransform
 import androidx.transition.TransitionSet
 import com.nezha.ngabuburit.R
 import com.nezha.ngabuburit.core.animation.Anim
-import com.nezha.ngabuburit.core.animation.equalizer
 import com.nezha.ngabuburit.core.animation.giftFloat
 import com.nezha.ngabuburit.core.animation.ringPulse
 import com.nezha.ngabuburit.core.animation.shimmer
@@ -50,7 +49,6 @@ import kotlin.random.Random
     private var myId: Long? = null
     private var hostId: Long? = null
     private var hostRingAnim: AnimatorSet? = null
-    private var eqAnims: List<ObjectAnimator> = emptyList()
     private var shimmerAnim: ObjectAnimator? = null
     private var micPulse: ObjectAnimator? = null
 
@@ -64,15 +62,14 @@ import kotlin.random.Random
         _binding = FragmentRoomBinding.inflate(inflater, container, false); return binding.root
     }
     override fun onViewCreated(view: View, state: Bundle?) {
-        binding.hostSeat.hostAvatar.transitionName = "room-avatar-$roomId"
+        binding.headerAvatar.transitionName = "room-avatar-$roomId"
         val seats = SeatAdapter()
-        binding.seatGrid.layoutManager = GridLayoutManager(requireContext(), 4)
+        binding.seatGrid.layoutManager = GridLayoutManager(requireContext(), 5)
         binding.seatGrid.adapter = seats
         val chat = ChatAdapter()
         binding.chatList.layoutManager = LinearLayoutManager(requireContext())
         binding.chatList.adapter = chat
         binding.back.setOnClickListener { Anim.press(it); parentFragmentManager.popBackStack() }
-        binding.leave.setOnClickListener { Anim.press(it); parentFragmentManager.popBackStack() }
         binding.share.setOnClickListener {
             Anim.press(it)
             val title = binding.title.text.toString()
@@ -90,7 +87,7 @@ import kotlin.random.Random
             Anim.press(it)
             val raised = viewModel.toggleHand()
             binding.hand.setBackgroundResource(
-                if (raised) R.drawable.bg_control_active else R.drawable.bg_control)
+                if (raised) R.drawable.bg_control_active else R.drawable.bg_gold_pill)
             signaling.send("hand", JSONObject().put("raised", raised))
             Toast.makeText(requireContext(),
                 if (raised) "Tangan diangkat, menunggu host" else "Tangan diturunkan",
@@ -122,10 +119,40 @@ import kotlin.random.Random
             }
         }
         binding.title.setOnClickListener { viewModel.join(roomId) }
+        binding.announceMore.setOnClickListener {
+            val expanded = binding.announceText.maxLines == Int.MAX_VALUE
+            binding.announceText.maxLines = if (expanded) 4 else Int.MAX_VALUE
+            binding.announceMore.text = if (expanded) "Baca selengkapnya" else "Tutup"
+        }
+        binding.emoji.setOnClickListener {
+            Anim.press(it)
+            binding.chatInput.append("🌙")
+        }
+        binding.attach.setOnClickListener {
+            Anim.press(it)
+            Toast.makeText(requireContext(), "Lampiran segera hadir", Toast.LENGTH_SHORT).show()
+        }
+        val rankClick = View.OnClickListener {
+            Anim.press(it)
+            val members = (viewModel.room.value as? UiState.Success)?.data?.members.orEmpty()
+            val text = if (members.isEmpty()) "Belum ada anggota"
+                else members.mapIndexed { i, m -> "${i + 1}. ${m.name} @${m.username}" }.joinToString("\n")
+            android.app.AlertDialog.Builder(requireContext())
+                .setTitle("Peringkat Room").setMessage(text)
+                .setPositiveButton("Tutup", null).show()
+        }
+        binding.rankHour.setOnClickListener(rankClick)
+        binding.rankTop.setOnClickListener(rankClick)
+        startLanternSwing()
         viewModel.join(roomId)
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching { repo.me() }.onSuccess { user ->
                 myId = user.id; signaling.join(roomId, user.id)
+                if (_binding != null) {
+                    binding.bannerAvatar.text = user.name.take(1).uppercase()
+                    binding.bannerText.text = "${user.name}  masuk ke ruang"
+                    Anim.enter(binding.joinBanner)
+                }
             }
         }
         signaling.onEvent = { event ->
@@ -172,9 +199,23 @@ import kotlin.random.Random
         }
     }
 
+    private fun startLanternSwing() {
+        listOf(binding.lanternLeft, binding.lanternRight,
+            binding.lanternAnnounceLeft, binding.lanternAnnounceRight).forEachIndexed { i, lantern ->
+            lantern.pivotY = 0f
+            ObjectAnimator.ofFloat(lantern, View.ROTATION, -3.5f, 3.5f).apply {
+                duration = 2100L + i * 260L
+                repeatCount = ObjectAnimator.INFINITE
+                repeatMode = ObjectAnimator.REVERSE
+                start()
+            }
+        }
+        Anim.pulse(binding.crescent).start()
+    }
+
     private fun showSkeleton(show: Boolean) {
         binding.skeleton.root.isVisible = show
-        binding.stage.isVisible = !show
+        binding.seatGrid.isVisible = !show
         shimmerAnim?.cancel(); shimmerAnim = null
         if (show) shimmerAnim = Anim.shimmer(binding.skeleton.root)
     }
@@ -184,17 +225,14 @@ import kotlin.random.Random
         val room = detail.room
         hostId = room.host.id
         binding.title.text = room.title
-        binding.meta.text = "${room.category} · ${room.listeners} pendengar · @${room.host.username}"
+        binding.meta.text = "Anggota: ${detail.members.size} · ${room.category}"
         binding.liveBadge.isVisible = room.is_live
-        val host = detail.members.firstOrNull { it.id == room.host.id }
-        with(binding.hostSeat) {
-            hostAvatar.text = room.host.name.take(1).uppercase()
-            hostAvatar.background = AvatarColors.background(room.host.id)
-            hostName.text = "${room.host.name}  @${room.host.username}"
-            val hostMuted = host?.muted ?: false
-            hostMicBadge.setBackgroundResource(
-                if (hostMuted) R.drawable.bg_badge_off else R.drawable.bg_badge)
-            hostMicIcon.setImageResource(if (hostMuted) R.drawable.ic_mic_off else R.drawable.ic_mic)
+        binding.headerAvatar.text = room.host.name.take(1).uppercase()
+        binding.rankAvatar.text = room.host.name.take(1).uppercase()
+        binding.rankName.text = "${room.host.name} Posisi Teratas"
+        if (binding.bannerText.text.isNullOrBlank()) {
+            binding.bannerAvatar.text = room.host.name.take(1).uppercase()
+            binding.bannerText.text = "${room.host.name}  masuk ke ruang"
         }
         seats.submit(detail.members, room.host.id)
         val listeners = detail.members.filter { it.id != room.host.id && it.seat == null }
@@ -207,23 +245,14 @@ import kotlin.random.Random
         if (_binding == null) return
         val speaking = speakingId != null && speakingId == hostId
         hostRingAnim?.cancel(); hostRingAnim = null
-        eqAnims.forEach { it.cancel() }; eqAnims = emptyList()
-        val bars = listOf(binding.hostSeat.eq1, binding.hostSeat.eq2, binding.hostSeat.eq3,
-            binding.hostSeat.eq4, binding.hostSeat.eq5)
-        if (speaking) {
-            binding.hostSeat.hostRing.alpha = 0.95f
-            hostRingAnim = Anim.ringPulse(binding.hostSeat.hostRing)
-            eqAnims = Anim.equalizer(bars)
-        } else {
-            binding.hostSeat.hostRing.alpha = 0f
-            bars.forEach { it.scaleY = 0.35f }
-        }
+        if (speaking) hostRingAnim = Anim.ringPulse(binding.crescent)
+        else { binding.crescent.scaleX = 1f; binding.crescent.scaleY = 1f; binding.crescent.alpha = 1f }
     }
 
     private fun updateMic(on: Boolean) {
         if (_binding == null) return
         binding.mic.setBackgroundResource(
-            if (on) R.drawable.bg_control_active else R.drawable.bg_control)
+            if (on) R.drawable.bg_control_active else R.drawable.bg_gold_pill)
         binding.micIcon.setImageResource(if (on) R.drawable.ic_mic else R.drawable.ic_mic_off)
         binding.micLabel.text = if (on) "Mic hidup" else "Mic mati"
         micPulse?.cancel(); micPulse = null
@@ -256,7 +285,7 @@ import kotlin.random.Random
         android.widget.FrameLayout.LayoutParams(w, h)
 
     override fun onDestroyView() {
-        hostRingAnim?.cancel(); eqAnims.forEach { it.cancel() }
+        hostRingAnim?.cancel()
         shimmerAnim?.cancel(); micPulse?.cancel()
         signaling.close()
         viewModel.leave(roomId)

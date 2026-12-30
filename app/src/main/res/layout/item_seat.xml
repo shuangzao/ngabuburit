@@ -1,30 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Komponen kursi pembicara reusable (gaya Imo/Hago): avatar besar, ring bicara, badge mic. -->
+<!-- Kursi 1-10 gaya Imo Ramadhan: avatar/armchair, nomor atau nama di bawah. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical" android:gravity="center_horizontal"
-    android:paddingTop="10dp" android:paddingBottom="6dp">
-    <FrameLayout android:layout_width="76dp" android:layout_height="76dp">
-        <View android:id="@+id/ring" android:layout_width="76dp" android:layout_height="76dp"
-            android:background="@drawable/bg_ring" android:alpha="0"/>
-        <TextView android:id="@+id/avatar" android:layout_width="64dp" android:layout_height="64dp"
-            android:layout_gravity="center" android:background="@drawable/bg_circle"
-            android:gravity="center" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold"/>
+    android:paddingTop="7dp" android:paddingBottom="4dp">
+    <FrameLayout android:layout_width="62dp" android:layout_height="62dp">
+        <View android:id="@+id/ring" android:layout_width="62dp" android:layout_height="62dp"
+            android:background="@drawable/bg_ring_gold" android:alpha="0"/>
+        <TextView android:id="@+id/avatar" android:layout_width="54dp" android:layout_height="54dp"
+            android:layout_gravity="center" android:background="@drawable/bg_seat_empty"
+            android:gravity="center" android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold"/>
         <ImageView android:id="@+id/emptyIcon" android:layout_width="26dp" android:layout_height="26dp"
-            android:layout_gravity="center" android:src="@drawable/ic_plus"
-            android:contentDescription="Kursi kosong" android:visibility="gone"/>
-        <FrameLayout android:id="@+id/micBadge" android:layout_width="24dp" android:layout_height="24dp"
-            android:layout_gravity="bottom|end" android:background="@drawable/bg_badge_off">
-            <ImageView android:id="@+id/micIcon" android:layout_width="13dp" android:layout_height="13dp"
-                android:layout_gravity="center" android:src="@drawable/ic_mic_off"
-                android:contentDescription="Status mic"/>
+            android:layout_gravity="center" android:src="@drawable/ic_armchair"
+            android:contentDescription="Kursi kosong" android:tint="#DCE6FF"/>
+        <FrameLayout android:id="@+id/micBadge" android:layout_width="20dp" android:layout_height="20dp"
+            android:layout_gravity="bottom|end" android:background="@drawable/bg_badge_gold">
+            <ImageView android:id="@+id/micIcon" android:layout_width="11dp" android:layout_height="11dp"
+                android:layout_gravity="center" android:src="@drawable/ic_moon_star"
+                android:contentDescription="Status mic" android:tint="#3A2A10"/>
         </FrameLayout>
     </FrameLayout>
     <TextView android:id="@+id/name" android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="5dp" android:gravity="center" android:textColor="@color/text"
-        android:textSize="12sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end"/>
+        android:layout_marginTop="3dp" android:gravity="center" android:textColor="@color/text"
+        android:textSize="12sp" android:maxLines="1" android:ellipsize="end"/>
     <TextView android:id="@+id/role" android:layout_width="wrap_content" android:layout_height="wrap_content"
-        android:layout_marginTop="2dp" android:paddingStart="7dp" android:paddingEnd="7dp"
-        android:paddingTop="1dp" android:paddingBottom="1dp" android:background="@drawable/bg_chip"
-        android:textColor="@color/muted" android:textSize="10sp" android:maxLines="1"/>
+        android:visibility="gone" android:textSize="10sp"/>
 </LinearLayout>

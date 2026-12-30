@@ -1,7 +1,6 @@
 package com.nezha.ngabuburit.ui.room
 import android.animation.AnimatorSet
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.RecyclerView
@@ -11,15 +10,17 @@ import com.nezha.ngabuburit.core.animation.ringPulse
 import com.nezha.ngabuburit.data.model.Member
 import com.nezha.ngabuburit.databinding.ItemSeatBinding
 import com.nezha.ngabuburit.ui.room.component.AvatarColors
-/** 8 kursi pembicara gaya Hago: terisi avatar besar, kosong ikon plus putus-putus. */
+/** Kursi 1-10 gaya Imo: host kursi 1 berbingkai emas, kosong ikon armchair bernomor. */
 class SeatAdapter : RecyclerView.Adapter<SeatAdapter.Holder>() {
     private var slots: List<Member?> = List(SEATS) { null }
+    private var hostId: Long? = null
     private var speakingId: Long? = null
     private var firstBind = true
     fun submit(members: List<Member>, hostId: Long) {
-        val speakers = members.filter { it.id != hostId && it.seat != null }
-            .sortedBy { it.seat }
-        slots = List(SEATS) { i -> speakers.getOrNull(i) }
+        this.hostId = hostId
+        val host = members.firstOrNull { it.id == hostId }
+        val speakers = members.filter { it.id != hostId && it.seat != null }.sortedBy { it.seat }
+        slots = List(SEATS) { i -> if (i == 0) host else speakers.getOrNull(i - 1) }
         notifyDataSetChanged()
     }
     fun setSpeaking(id: Long?) {
@@ -34,24 +35,23 @@ class SeatAdapter : RecyclerView.Adapter<SeatAdapter.Holder>() {
         holder.ringAnim?.cancel(); holder.ringAnim = null
         with(holder.binding) {
             if (member == null) {
-                avatar.text = ""; avatar.setBackgroundResource(R.drawable.bg_empty_seat)
+                avatar.text = ""; avatar.setBackgroundResource(R.drawable.bg_seat_empty)
                 emptyIcon.isVisible = true; micBadge.isVisible = false
-                name.text = "Kosong"; role.text = "Kursi ${position + 1}"
-                ring.alpha = 0f
+                name.text = "${position + 1}"; ring.alpha = 0f
             } else {
                 emptyIcon.isVisible = false; micBadge.isVisible = true
                 avatar.text = member.name.take(1).uppercase()
-                avatar.background = AvatarColors.background(member.id)
+                if (member.id == hostId) avatar.setBackgroundResource(R.drawable.bg_seat_host)
+                else avatar.background = AvatarColors.background(member.id)
                 name.text = member.name
-                role.text = if (member.muted) "Mic mati" else "Pembicara"
-                micBadge.setBackgroundResource(
-                    if (member.muted) R.drawable.bg_badge_off else R.drawable.bg_badge)
-                micIcon.setImageResource(if (member.muted) R.drawable.ic_mic_off else R.drawable.ic_mic)
+                micBadge.setBackgroundResource(R.drawable.bg_badge_gold)
+                micIcon.setImageResource(
+                    if (member.muted) R.drawable.ic_mic_off else R.drawable.ic_moon_star)
                 val speaking = member.id == speakingId && !member.muted
                 ring.alpha = if (speaking) 0.95f else 0f
                 if (speaking) holder.ringAnim = Anim.ringPulse(ring)
             }
-            if (firstBind) Anim.enter(root, position * 55L)
+            if (firstBind) Anim.enter(root, position * 45L)
         }
         if (position == slots.lastIndex) firstBind = false
     }
@@ -62,5 +62,5 @@ class SeatAdapter : RecyclerView.Adapter<SeatAdapter.Holder>() {
     class Holder(val binding: ItemSeatBinding) : RecyclerView.ViewHolder(binding.root) {
         var ringAnim: AnimatorSet? = null
     }
-    companion object { const val SEATS = 8 }
+    companion object { const val SEATS = 10 }
 }
