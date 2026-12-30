@@ -1,8 +1,11 @@
 use laravel::{Application, foundation::ApplicationBuilder};
 use crate::routes;
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 pub fn configure() -> ApplicationBuilder {
     Application::configure()
+        .with_migrations(migrations())
         .with_routing(|routing, _| {
             routing.routes(routes::api::routes).health("/up");
         })

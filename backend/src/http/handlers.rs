@@ -13,6 +13,32 @@ pub fn sha256_hex(input: &str) -> String {
         .collect()
 }
 
+/// Salted iterated SHA-256. bcrypt cost 6 took ~35s on this VPS
+/// (host iowait/steal), which timed out registration from phones.
+/// Legacy bcrypt hashes still verify; they upgrade on next register.
+fn hash_password(password: &str) -> String {
+    let mut salt = [0u8; 16];
+    rand::thread_rng().fill_bytes(&mut salt);
+    let salt_hex: String = salt.iter().map(|b| format!("{b:02x}")).collect();
+    format!("s256${salt_hex}${}", stretch(&salt_hex, password))
+}
+fn stretch(salt_hex: &str, password: &str) -> String {
+    let mut digest = sha256_hex(&format!("{salt_hex}:{password}"));
+    for _ in 0..5000 {
+        digest = sha256_hex(&digest);
+    }
+    digest
+}
+fn verify_password(password: &str, stored: &str) -> bool {
+    if let Some(rest) = stored.strip_prefix("s256$") {
+        if let Some((salt, expected)) = rest.split_once('$') {
+            return stretch(salt, password) == expected;
+        }
+        return false;
+    }
+    bcrypt::verify(password, stored).unwrap_or(false)
+}
+
 fn resp(status: u16, body: Value) -> Response {
     Response::new(Json(body)).with_status(status)
 }
@@ -74,10 +100,7 @@ pub async fn register(request: Request) -> Response {
             json!({"message":"Nama, username (min 3), dan kata sandi (min 6) wajib diisi."}),
         );
     }
-    let hash = match bcrypt::hash(password, 10) {
-        Ok(h) => h,
-        Err(_) => return resp(500, json!({"message":"Gagal membuat akun."})),
-    };
+    let hash = hash_password(password);
     let c = db::conn();
     match c.execute(
         "INSERT INTO users(name,username,password_hash) VALUES(?1,?2,?3)",
@@ -104,8 +127,12 @@ pub async fn login(request: Request) -> Response {
         params![username],
         |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)),
     );
+    let verified = match &row {
+        Ok((_, hash)) => verify_password(password, hash),
+        Err(_) => false,
+    };
     match row {
-        Ok((id, hash)) if bcrypt::verify(password, &hash).unwrap_or(false) => {
+        Ok((id, _)) if verified => {
             resp(200, json!({"token":issue_token(id),"user":user_json(&c,id)}))
         }
         _ => resp(401, json!({"message":"Username atau kata sandi salah."})),

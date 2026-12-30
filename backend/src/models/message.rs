@@ -1,0 +1,16 @@
+use laravel::model::{BelongsTo, model};
+use laravel::time::Timestamp;
+use crate::models::{Room, User};
+#[model]
+pub struct Message {
+    pub id: i64,
+    pub room_id: i64,
+    pub user_id: i64,
+    pub body: String,
+    pub created_at: Timestamp,
+    pub updated_at: Timestamp,
+    #[belongs_to]
+    pub room: BelongsTo<Room>,
+    #[belongs_to]
+    pub user: BelongsTo<User>,
+}

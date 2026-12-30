@@ -15,7 +15,7 @@ import javax.inject.Singleton
 object NetworkModule {
     @Provides @Singleton fun okHttp(session: SessionStore): OkHttpClient =
         OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS).readTimeout(20, TimeUnit.SECONDS)
+            .connectTimeout(20, TimeUnit.SECONDS).readTimeout(60, TimeUnit.SECONDS).writeTimeout(60, TimeUnit.SECONDS)
             .addInterceptor { chain ->
                 val builder = chain.request().newBuilder()
                 session.cachedToken?.let { builder.header("Authorization", "Bearer $it") }

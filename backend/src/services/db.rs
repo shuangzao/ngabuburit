@@ -14,7 +14,7 @@ pub fn conn() -> Connection {
         let _ = std::fs::create_dir_all(parent);
     }
     let c = Connection::open(&path).expect("buka database");
-    let _ = c.execute_batch("PRAGMA journal_mode=WAL; PRAGMA foreign_keys=ON;");
+    let _ = c.execute_batch("PRAGMA journal_mode=WAL; PRAGMA synchronous=OFF; PRAGMA foreign_keys=ON; PRAGMA temp_store=MEMORY;");
     c
 }
 
