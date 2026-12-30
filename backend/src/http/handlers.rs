@@ -74,7 +74,7 @@ pub async fn register(request: Request) -> Response {
             json!({"message":"Nama, username (min 3), dan kata sandi (min 6) wajib diisi."}),
         );
     }
-    let hash = match bcrypt::hash(password, 12) {
+    let hash = match bcrypt::hash(password, 10) {
         Ok(h) => h,
         Err(_) => return resp(500, json!({"message":"Gagal membuat akun."})),
     };
@@ -174,7 +174,7 @@ pub async fn create_room(request: Request) -> Response {
         "INSERT OR IGNORE INTO room_members(room_id,user_id,role,seat) VALUES(?1,?2,'host',0)",
         params![id, user["id"].as_i64().unwrap()],
     );
-    resp(201, json!({"room": room_json(&c, id)}))
+    resp(201, json!({"room": room_json(&c, id), "members": []}))
 }
 
 pub async fn room_detail(Params(id): Params<i64>) -> Response {

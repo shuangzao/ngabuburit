@@ -23,7 +23,7 @@ sambil menunggu buka puasa.
 
 ## API
 
-Base: `http://109.123.235.168:8795` · Signaling WS: `ws://109.123.235.168:8796`
+Base: `http://109.123.235.168:30043/ngabuburit` · Signaling WS: `ws://109.123.235.168:30043/ngabuburit-ws`
 
 `POST /api/auth/register|login`, `GET /api/me`, `GET|POST /api/rooms`,
 `GET /api/rooms/{id}`, `POST /api/rooms/{id}/join|leave|messages|gifts`,
