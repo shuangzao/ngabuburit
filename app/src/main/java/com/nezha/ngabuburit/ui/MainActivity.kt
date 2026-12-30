@@ -12,6 +12,7 @@ import com.nezha.ngabuburit.R
 import com.nezha.ngabuburit.core.animation.Anim
 import com.nezha.ngabuburit.data.Repository
 import com.nezha.ngabuburit.data.SessionStore
+import com.nezha.ngabuburit.core.update.Updater
 import com.nezha.ngabuburit.databinding.ActivityMainBinding
 import com.nezha.ngabuburit.ui.auth.AuthFragment
 import com.nezha.ngabuburit.ui.create.CreateFragment
@@ -37,6 +38,11 @@ import javax.inject.Inject
         binding.navCreate.setOnClickListener { selectTab(1) }
         binding.navProfile.setOnClickListener { selectTab(2) }
         binding.gateRetry.setOnClickListener { checkAuth() }
+        supportFragmentManager.addOnBackStackChangedListener {
+            if (authenticated && supportFragmentManager.backStackEntryCount == 0) {
+                binding.bottomNav.isVisible = true
+            }
+        }
         checkAuth()
     }
     /** Auth guard: nothing behind the gate renders until the token is
@@ -71,6 +77,7 @@ import javax.inject.Inject
         binding.gate.isVisible = false
         binding.bottomNav.isVisible = true
         selectTab(0, force = true)
+        Updater.check(this, lifecycleScope)
     }
     private fun showAuth() {
         authenticated = false
@@ -82,12 +89,18 @@ import javax.inject.Inject
     }
     fun onLoggedIn() = enterApp()
     fun onLoggedOut() = showAuth()
-    fun openRoom(roomId: Long) {
+    fun openRoom(roomId: Long, sharedAvatar: View? = null) {
         if (!authenticated) { showAuth(); return }
-        supportFragmentManager.beginTransaction()
+        // Room fokus 1 page: bottom nav sembunyi selama di room.
+        binding.bottomNav.isVisible = false
+        val tx = supportFragmentManager.beginTransaction()
             .setCustomAnimations(R.anim.slide_in_right, R.anim.fade_out,
                 R.anim.fade_in, R.anim.slide_out_right)
-            .replace(R.id.container, RoomFragment.newInstance(roomId))
+        if (sharedAvatar != null) {
+            sharedAvatar.transitionName = "room-avatar-$roomId"
+            tx.addSharedElement(sharedAvatar, sharedAvatar.transitionName)
+        }
+        tx.replace(R.id.container, RoomFragment.newInstance(roomId))
             .addToBackStack("room").commit()
     }
     private fun selectTab(tab: Int, force: Boolean = false) {

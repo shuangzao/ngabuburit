@@ -18,6 +18,7 @@ import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 @AndroidEntryPoint class GiftSheet : BottomSheetDialogFragment() {
+    var onSent: ((String) -> Unit)? = null
     @Inject lateinit var repo: Repository
     private var _binding: BottomSheetGiftBinding? = null
     private val binding get() = _binding!!
@@ -35,7 +36,7 @@ import javax.inject.Inject
                         runCatching { repo.sendGift(roomId, gift.id) }
                             .onSuccess {
                                 binding.coins.text = "Saldo ${it.coins} koin"
-                                Toast.makeText(requireContext(), "${gift.name} terkirim", Toast.LENGTH_SHORT).show()
+                                onSent?.invoke(gift.name)
                                 dismiss()
                             }.onFailure {
                                 Toast.makeText(requireContext(), it.userMessage(), Toast.LENGTH_SHORT).show()
@@ -47,8 +48,9 @@ import javax.inject.Inject
     }
     override fun onDestroyView() { super.onDestroyView(); _binding = null }
     companion object {
-        fun newInstance(roomId: Long) = GiftSheet().apply {
+        fun newInstance(roomId: Long, onSent: ((String) -> Unit)? = null) = GiftSheet().apply {
             arguments = Bundle().apply { putLong("roomId", roomId) }
+            this.onSent = onSent
         }
     }
     class GiftAdapter(private val items: List<Gift>, private val onClick: (Gift) -> Unit) :
@@ -59,7 +61,7 @@ import javax.inject.Inject
         override fun onBindViewHolder(holder: Holder, position: Int) {
             val gift = items[position]
             with(holder.binding) {
-                icon.text = gift.name.take(1)
+                
                 name.text = gift.name
                 price.text = "${gift.price} koin"
                 root.setOnClickListener { Anim.press(root); onClick(gift) }

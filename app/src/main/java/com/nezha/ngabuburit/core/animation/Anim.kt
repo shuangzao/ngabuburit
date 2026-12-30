@@ -26,3 +26,33 @@ object Anim {
             .setInterpolator(DecelerateInterpolator()).start()
     }
 }
+// Animasi room: ring bicara, equalizer, skeleton shimmer, gift melayang.
+fun Anim.ringPulse(view: View): android.animation.AnimatorSet {
+    val sx = ObjectAnimator.ofFloat(view, View.SCALE_X, 1f, 1.18f, 1f)
+    val sy = ObjectAnimator.ofFloat(view, View.SCALE_Y, 1f, 1.18f, 1f)
+    val alpha = ObjectAnimator.ofFloat(view, View.ALPHA, 0.95f, 0.25f, 0.95f)
+    return android.animation.AnimatorSet().apply {
+        playTogether(sx, sy, alpha); duration = 1100
+        listOf(sx, sy, alpha).forEach { it.repeatCount = ObjectAnimator.INFINITE }
+        start()
+    }
+}
+fun Anim.equalizer(bars: List<View>): List<ObjectAnimator> = bars.mapIndexed { i, bar ->
+    ObjectAnimator.ofFloat(bar, View.SCALE_Y, 0.35f, 1f, 0.55f, 0.9f, 0.35f).apply {
+        duration = 520L + i * 90L; repeatCount = ObjectAnimator.INFINITE; start()
+    }
+}
+fun Anim.shimmer(view: View): ObjectAnimator =
+    ObjectAnimator.ofFloat(view, View.ALPHA, 0.45f, 1f, 0.45f).apply {
+        duration = 1200; repeatCount = ObjectAnimator.INFINITE; start()
+    }
+fun Anim.giftFloat(view: View, driftX: Float) {
+    view.alpha = 0f; view.translationY = 0f; view.translationX = 0f
+    view.scaleX = 0.6f; view.scaleY = 0.6f
+    view.animate().alpha(1f).scaleX(1.15f).scaleY(1.15f).setDuration(260)
+        .withEndAction {
+            view.animate().alpha(0f).translationY(-460f).translationX(driftX)
+                .rotation(if (driftX >= 0) 18f else -18f).setDuration(1500)
+                .setInterpolator(DecelerateInterpolator()).start()
+        }.start()
+}

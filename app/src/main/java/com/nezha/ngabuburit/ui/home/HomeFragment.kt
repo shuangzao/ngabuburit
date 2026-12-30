@@ -25,8 +25,8 @@ import kotlinx.coroutines.launch
         return binding.root
     }
     override fun onViewCreated(view: View, state: Bundle?) {
-        val adapter = RoomAdapter { room ->
-            (activity as? MainActivity)?.openRoom(room.id)
+        val adapter = RoomAdapter { room, avatar ->
+            (activity as? MainActivity)?.openRoom(room.id, avatar)
         }
         binding.roomList.layoutManager = LinearLayoutManager(requireContext())
         binding.roomList.adapter = adapter
