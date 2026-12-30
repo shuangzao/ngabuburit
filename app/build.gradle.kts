@@ -9,7 +9,7 @@ android {
         buildConfigField("String", "API_BASE", "\"http://109.123.235.168:30043/ngabuburit/\"")
         buildConfigField("String", "WS_URL", "\"ws://109.123.235.168:30043/ngabuburit-ws\"")
     }
-    buildTypes { release { isMinifyEnabled = true; isShrinkResources = true
+    buildTypes { release { signingConfig = signingConfigs.getByName("debug"); isMinifyEnabled = true; isShrinkResources = true
         proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
