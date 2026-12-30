@@ -42,17 +42,17 @@ jobs:
         run: |
           ls -l app/build/outputs/apk/release/
           APK=$(ls app/build/outputs/apk/release/*.apk | head -1)
-          cp "$APK" ngabuburit-v0.1.7.apk
-          unzip -l ngabuburit-v0.1.7.apk | grep -E "lib/(armeabi-v7a|arm64-v8a)" || true
+          cp "$APK" ngabuburit-v0.1.8.apk
+          unzip -l ngabuburit-v0.1.8.apk | grep -E "lib/(armeabi-v7a|arm64-v8a)" || true
       - uses: actions/upload-artifact@v4
         with:
           name: ngabuburit-apk
-          path: ngabuburit-v0.1.7.apk
+          path: ngabuburit-v0.1.8.apk
           if-no-files-found: error
       - name: Release APK
         if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view v0.1.7 >/dev/null 2>&1 || gh release create v0.1.7 --title "Ngabuburit v0.1.7" --notes "Room interaktif collapse/expand fokus live chat, strip panggung mini, pill pesan baru, wave avatar saat bicara, default light mode Threads, login Google (Credential Manager), popup updater anti-cache, keystore permanen. Backend Laravel-Rust VPS tanpa mock data."
-          gh release upload v0.1.7 ngabuburit-v0.1.7.apk --clobber
+          gh release view v0.1.8 >/dev/null 2>&1 || gh release create v0.1.8 --title "Ngabuburit v0.1.8" --notes "Fitur host lengkap: kursi naik/turun, mic, gift, anggota, kunci room, slow mode, rekam, moderasi chat, keluarkan/larang, judul/kategori, tutup room, undang kode, bagikan, peringkat skor gift+chat. Pendengar angkat tangan/chat/gift/minta kursi, riwayat gabung room, audio WebRTC mesh STUN/TURN Cloudflare. Backend Laravel-Rust VPS tanpa mock data."
+          gh release upload v0.1.8 ngabuburit-v0.1.8.apk --clobber

@@ -15,6 +15,7 @@ import com.nezha.ngabuburit.ui.MainActivity
 import com.nezha.ngabuburit.ui.common.AppToast
 import com.nezha.ngabuburit.ui.common.ConfirmSheet
 import com.nezha.ngabuburit.ui.room.component.AvatarColors
+import android.widget.TextView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -46,6 +47,7 @@ import javax.inject.Inject
                 if (_binding != null) AppToast.show(binding.root, "Profil belum terhubung", success = false)
             }
         }
+        loadHistory()
         binding.shareProfile.setOnClickListener {
             Anim.press(it)
             val label = accountLabel.ifBlank { "Ngabuburit" }
@@ -65,6 +67,38 @@ import javax.inject.Inject
         binding.logout.setOnClickListener {
             Anim.press(it)
             confirmLogout()
+        }
+    }
+
+    private fun loadHistory() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            runCatching { repo.history() }.onSuccess { history ->
+                if (_binding == null) return@onSuccess
+                binding.historyList.removeAllViews()
+                if (history.isEmpty()) {
+                    binding.historyList.addView(TextView(requireContext()).apply {
+                        text = "Belum pernah gabung room."
+                        setTextColor(0xFF777777.toInt()); textSize = 14f
+                        setPadding(0, 28, 0, 0)
+                    })
+                }
+                history.distinctBy { it.room.id }.take(20).forEach { entry ->
+                    val room = entry.room
+                    binding.historyList.addView(TextView(requireContext()).apply {
+                        text = buildString {
+                            append(room.title)
+                            append(if (room.is_live) "  ·  LIVE" else "  ·  ditutup")
+                            append("\n@${room.host.username} · ${room.category} · gabung ${entry.joined_at.take(16)}")
+                        }
+                        setTextColor(0xFF000000.toInt()); textSize = 14f
+                        setLineSpacing(0f, 1.3f); setPadding(0, 30, 0, 30)
+                        if (room.is_live) setOnClickListener {
+                            Anim.press(this)
+                            (activity as? MainActivity)?.openRoom(room.id)
+                        }
+                    })
+                }
+            }
         }
     }
 

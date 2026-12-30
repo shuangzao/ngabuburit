@@ -18,6 +18,7 @@ import com.nezha.ngabuburit.ui.room.component.AvatarColors
 class MembersSheet : AppSheet() {
     private var members: List<Member> = emptyList()
     private var hostId: Long = -1
+    var onMemberClick: ((Member) -> Unit)? = null
     private var _binding: BottomSheetMembersBinding? = null
     private val binding get() = _binding!!
 
@@ -28,23 +29,28 @@ class MembersSheet : AppSheet() {
 
     override fun onViewCreated(view: View, state: Bundle?) {
         super.onViewCreated(view, state)
-        binding.subtitle.text = "${members.size} anggota di room ini"
+        binding.subtitle.text = "${members.size} anggota · skor dari gift + chat"
         binding.empty.isVisible = members.isEmpty()
         binding.memberList.layoutManager = LinearLayoutManager(requireContext())
-        binding.memberList.adapter = MemberAdapter(members, hostId)
+        binding.memberList.adapter = MemberAdapter(members.sortedByDescending { it.score }, hostId, onMemberClick)
         binding.close.setOnClickListener { Anim.press(it); dismiss() }
     }
 
     override fun onDestroyView() { super.onDestroyView(); _binding = null }
 
     companion object {
-        fun newInstance(members: List<Member>, hostId: Long) = MembersSheet().apply {
+        fun newInstance(
+            members: List<Member>, hostId: Long,
+            onMemberClick: ((Member) -> Unit)? = null
+        ) = MembersSheet().apply {
             this.members = members
             this.hostId = hostId
+            this.onMemberClick = onMemberClick
         }
     }
 
-    class MemberAdapter(private val items: List<Member>, private val hostId: Long) :
+    class MemberAdapter(private val items: List<Member>, private val hostId: Long,
+        private val onClick: ((Member) -> Unit)? = null) :
         RecyclerView.Adapter<MemberAdapter.Holder>() {
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(
             ItemMemberBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -59,10 +65,12 @@ class MembersSheet : AppSheet() {
                 name.text = member.name
                 username.text = "@${member.username}"
                 role.text = when {
-                    member.id == hostId -> "Host"
-                    member.seat != null -> "Kursi ${member.seat}"
-                    else -> "Pendengar"
+                    member.id == hostId -> "Host · ${member.score}"
+                    member.seat != null -> "Kursi ${member.seat} · ${member.score}"
+                    member.hand_raised -> "Angkat tangan · ${member.score}"
+                    else -> "Pendengar · ${member.score}"
                 }
+                root.setOnClickListener { Anim.press(root); onClick?.invoke(member) }
                 Anim.enter(root, position * 45L)
             }
         }

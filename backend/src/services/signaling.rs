@@ -82,7 +82,7 @@ async fn handle(stream: tokio::net::TcpStream, peers: Peers) {
                     serde_json::json!({"type":"peer-joined","peer":peer_id}).to_string(),
                 );
             }
-            "offer" | "answer" | "ice" | "speaking" | "mute" => {
+            "offer" | "answer" | "ice" | "speaking" | "mute" | "hand" | "gift" | "room-update" | "member-update" | "kicked" => {
                 if room_id.is_empty() {
                     continue;
                 }

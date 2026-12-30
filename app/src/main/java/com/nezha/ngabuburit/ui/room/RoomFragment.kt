@@ -32,6 +32,8 @@ import com.nezha.ngabuburit.core.animation.rotateTo
 import com.nezha.ngabuburit.core.animation.shimmer
 import com.nezha.ngabuburit.core.animation.waveRings
 import com.nezha.ngabuburit.core.signaling.SignalingClient
+import com.nezha.ngabuburit.core.voice.VoiceEngine
+import com.nezha.ngabuburit.data.model.Member
 import com.nezha.ngabuburit.data.Repository
 import com.nezha.ngabuburit.data.model.RoomDetailResponse
 import com.nezha.ngabuburit.databinding.FragmentRoomBinding
@@ -47,6 +49,7 @@ import kotlin.random.Random
 @AndroidEntryPoint class RoomFragment : Fragment() {
     @Inject lateinit var signaling: SignalingClient
     @Inject lateinit var repo: Repository
+    @Inject lateinit var voice: VoiceEngine
     private var _binding: FragmentRoomBinding? = null
     private val binding get() = _binding!!
     private val viewModel: RoomViewModel by viewModels()
@@ -75,19 +78,24 @@ import kotlin.random.Random
         binding.headerAvatar.transitionName = "room-avatar-$roomId"
         binding.title.transitionName = "room-title-$roomId"
         val seats = SeatAdapter { member, position ->
-            if (member == null) {
-                val raised = viewModel.toggleHand()
-                binding.hand.setBackgroundResource(
-                    if (raised) R.drawable.bg_control_active else R.drawable.bg_control)
-                binding.handIcon.setColorFilter(
-                    if (raised) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
-                signaling.send("hand", JSONObject().put("raised", raised))
-                AppToast.show(binding.root,
-                    if (raised) "Kursi ${position + 1} diminta, tangan diangkat" else "Tangan diturunkan")
-            } else {
-                val detail = (viewModel.room.value as? UiState.Success)?.data
-                MembersSheet.newInstance(detail?.members.orEmpty(), detail?.room?.host?.id ?: -1)
-                    .show(parentFragmentManager, "members")
+            val detail = (viewModel.room.value as? UiState.Success)?.data
+            val iAmHost = myId != null && myId == detail?.room?.host?.id
+            when {
+                member == null && position > 0 -> {
+                    if (iAmHost) {
+                        openMembers()
+                    } else {
+                        val raised = !viewModel.handRaised.value
+                        viewModel.toggleHand()
+                        updateHandButton(raised)
+                        viewModel.hand(roomId, raised, position.toLong())
+                        signaling.send("hand", JSONObject().put("raised", raised))
+                        AppToast.show(binding.root,
+                            if (raised) "Kursi $position diminta, menunggu host" else "Tangan diturunkan")
+                    }
+                }
+                member != null && iAmHost && member.id != myId -> openMemberAction(member)
+                member != null -> openMembers()
             }
         }
         binding.seatGrid.layoutManager = GridLayoutManager(requireContext(), 5)
@@ -101,21 +109,26 @@ import kotlin.random.Random
             val title = binding.title.text.toString()
             startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                 type = "text/plain"
-                putExtra(Intent.EXTRA_TEXT, "Ikut voice room \"$title\" di Ngabuburit, yuk ngabuburit bareng!")
+                val code = (viewModel.room.value as? UiState.Success)?.data?.room?.invite_code
+                putExtra(Intent.EXTRA_TEXT,
+                    "Ikut voice room \"$title\" di Ngabuburit!" +
+                    if (code.isNullOrBlank()) "" else " Kode undangan: $code")
             }, "Bagikan room"))
         }
         binding.gift.setOnClickListener {
             Anim.press(it)
-            GiftSheet.newInstance(roomId) { giftName -> playGiftAnimation(giftName) }
+            GiftSheet.newInstance(roomId) { giftName ->
+                playGiftAnimation(giftName)
+                signaling.send("gift", JSONObject().put("name", giftName))
+                viewModel.join(roomId)
+            }
                 .show(parentFragmentManager, "gift")
         }
         binding.hand.setOnClickListener {
             Anim.press(it)
             val raised = viewModel.toggleHand()
-            binding.hand.setBackgroundResource(
-                if (raised) R.drawable.bg_control_active else R.drawable.bg_control)
-            binding.handIcon.setColorFilter(
-                if (raised) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
+            updateHandButton(raised)
+            viewModel.hand(roomId, raised)
             signaling.send("hand", JSONObject().put("raised", raised))
             AppToast.show(binding.root,
                 if (raised) "Tangan diangkat, menunggu host" else "Tangan diturunkan")
@@ -127,11 +140,20 @@ import kotlin.random.Random
                 requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 7)
                 return@setOnClickListener
             }
+            val detail = (viewModel.room.value as? UiState.Success)?.data
+            val me = detail?.members?.firstOrNull { it.id == myId }
+            val seated = me != null && (me.id == detail.room.host.id || me.seat != null)
             val on = !viewModel.micOn.value
+            if (on && !seated) {
+                AppToast.show(binding.root,
+                    "Angkat tangan dulu, host yang menaikkan ke kursi", success = false)
+                return@setOnClickListener
+            }
             viewModel.setMic(on)
+            voice.setMic(on)
+            viewModel.mic(roomId, muted = !on)
             signaling.send("mute", JSONObject().put("muted", !on))
-            if (on) myId?.let { id -> viewModel.setSpeaking(id) }
-            else if (viewModel.speakingId.value == myId) viewModel.setSpeaking(null)
+            if (!on && viewModel.speakingId.value == myId) viewModel.setSpeaking(null)
         }
         binding.send.setOnClickListener {
             Anim.press(it)
@@ -164,18 +186,23 @@ import kotlin.random.Random
             Anim.press(it)
             AppToast.show(binding.root, "Lampiran segera hadir", success = false)
         }
-        val rankClick = View.OnClickListener {
-            Anim.press(it)
-            val detail = (viewModel.room.value as? UiState.Success)?.data
-            MembersSheet.newInstance(detail?.members.orEmpty(), detail?.room?.host?.id ?: -1)
-                .show(parentFragmentManager, "members")
-        }
+        val rankClick = View.OnClickListener { Anim.press(it); openMembers() }
         binding.rankHour.setOnClickListener(rankClick)
         binding.rankTop.setOnClickListener(rankClick)
         binding.more.setOnClickListener {
             Anim.press(it)
             val detail = (viewModel.room.value as? UiState.Success)?.data
-            if (detail != null) {
+            if (detail != null && myId == detail.room.host.id) {
+                HostSheet.newInstance(detail.room,
+                    onSave = { body ->
+                        viewModel.updateRoom(roomId, body)
+                        signaling.send("room-update", JSONObject())
+                    },
+                    onCloseRoom = {
+                        viewModel.closeRoom(roomId)
+                        signaling.send("room-update", JSONObject().put("closed", true))
+                    }).show(parentFragmentManager, "host")
+            } else if (detail != null) {
                 RoomDetailSheet.newInstance(detail.room) { /* sudah di room */ }
                     .show(parentFragmentManager, "room-detail")
             } else {
@@ -186,7 +213,19 @@ import kotlin.random.Random
         viewModel.join(roomId)
         viewLifecycleOwner.lifecycleScope.launch {
             runCatching { repo.me() }.onSuccess { user ->
-                myId = user.id; signaling.join(roomId, user.id)
+                myId = user.id
+                voice.onSpeaking = { id ->
+                    activity?.runOnUiThread {
+                        if (_binding != null) viewModel.setSpeaking(id)
+                    }
+                }
+                voice.onError = { message ->
+                    activity?.runOnUiThread {
+                        if (_binding != null) AppToast.show(binding.root, message, success = false)
+                    }
+                }
+                voice.start(user.id)
+                signaling.join(roomId, user.id)
                 if (_binding != null) {
                     binding.bannerAvatar.text = user.name.take(1).uppercase()
                     binding.bannerText.text = "${user.name}  masuk ke ruang"
@@ -205,8 +244,18 @@ import kotlin.random.Random
             activity?.runOnUiThread {
                 if (_binding == null) return@runOnUiThread
                 when (event.optString("type")) {
+                    "joined", "peer-joined", "offer", "answer", "ice", "peer-left" ->
+                        voice.onSignal(event)
                     "speaking" -> viewModel.setSpeaking(event.optString("from").toLongOrNull())
                     "gift" -> playGiftAnimation(event.optString("name").ifBlank { "Gift" })
+                    "hand", "mute", "room-update", "member-update" -> viewModel.join(roomId)
+                    "kicked" -> {
+                        if (event.optLong("user_id") == myId) {
+                            AppToast.show(binding.root,
+                                "Kamu dikeluarkan dari room oleh host", success = false)
+                            parentFragmentManager.popBackStack()
+                        } else viewModel.join(roomId)
+                    }
                 }
             }
         }
@@ -236,6 +285,11 @@ import kotlin.random.Random
                 launch { viewModel.errors.collect { message ->
                     AppToast.show(binding.root, message, success = false)
                 } }
+                launch { viewModel.notices.collect { message ->
+                    AppToast.show(binding.root, message)
+                    signaling.send("member-update", JSONObject())
+                } }
+                launch { viewModel.ice.collect { voice.setIce(it) } }
                 launch { viewModel.chat.collect { list ->
                     val grew = list.size > lastChatCount
                     lastChatCount = list.size
@@ -266,11 +320,18 @@ import kotlin.random.Random
         val room = detail.room
         hostId = room.host.id
         binding.title.text = room.title
-        binding.meta.text = "Anggota: ${detail.members.size} · ${room.category}"
+        binding.meta.text = buildString {
+            append("Anggota: ${detail.members.size} · ${room.category}")
+            if (room.locked) append(" · terkunci")
+            if (room.slow_mode_seconds > 0) append(" · slow ${room.slow_mode_seconds}d")
+            if (room.recording) append(" · ● merekam")
+            if (!room.is_live) append(" · ditutup")
+        }
         binding.liveBadge.isVisible = room.is_live
         binding.headerAvatar.text = room.host.name.take(1).uppercase()
-        binding.rankAvatar.text = room.host.name.take(1).uppercase()
-        binding.rankName.text = "${room.host.name} Posisi Teratas"
+        val top = detail.members.maxByOrNull { it.score } ?: detail.members.firstOrNull()
+        binding.rankAvatar.text = (top?.name ?: room.host.name).take(1).uppercase()
+        binding.rankName.text = "${top?.name ?: room.host.name} Posisi Teratas · ${top?.score ?: 0}"
         binding.miniAvatar.text = room.host.name.take(1).uppercase()
         binding.miniTitle.text = room.title
         binding.miniMeta.text = "Anggota: ${detail.members.size} · ${room.category} · ketuk untuk buka panggung"
@@ -283,6 +344,64 @@ import kotlin.random.Random
         binding.listeners.text = if (listeners.isEmpty()) "Belum ada pendengar lain"
             else listeners.joinToString(", ") { it.name } + " mendengarkan"
         updateHostSpeaking(viewModel.speakingId.value)
+        // Sinkron state saya dari server (host bisa membisukan/menurunkan).
+        val me = detail.members.firstOrNull { it.id == myId }
+        if (me != null) {
+            if (me.muted && viewModel.micOn.value) {
+                viewModel.setMic(false); voice.setMic(false)
+            }
+            updateHandButton(me.hand_raised)
+            if (me.hand_raised != viewModel.handRaised.value) viewModel.toggleHand()
+        } else if (myId != null && room.is_live) {
+            AppToast.show(binding.root, "Kamu sudah tidak di room ini", success = false)
+        }
+        if (!room.is_live) {
+            AppToast.show(binding.root, "Room ditutup host", success = false)
+            binding.root.postDelayed({
+                if (_binding != null) parentFragmentManager.popBackStack()
+            }, 1200)
+        }
+    }
+
+    private fun updateHandButton(raised: Boolean) {
+        if (_binding == null) return
+        binding.hand.setBackgroundResource(
+            if (raised) R.drawable.bg_control_active else R.drawable.bg_control)
+        binding.handIcon.setColorFilter(
+            if (raised) 0xFFFFFFFF.toInt() else 0xFF000000.toInt())
+    }
+
+    private fun openMembers() {
+        val detail = (viewModel.room.value as? UiState.Success)?.data ?: return
+        val iAmHost = myId == detail.room.host.id
+        MembersSheet.newInstance(detail.members, detail.room.host.id) { member ->
+            if (iAmHost && member.id != myId) openMemberAction(member)
+        }.show(parentFragmentManager, "members")
+    }
+
+    private fun openMemberAction(member: Member) {
+        val detail = (viewModel.room.value as? UiState.Success)?.data ?: return
+        MemberActionSheet.newInstance(member,
+            onSeat = { target ->
+                if (target.seat != null) {
+                    viewModel.memberSeat(roomId, target.id, null)
+                } else {
+                    val free = (1L..9L).firstOrNull { seat ->
+                        detail.members.none { it.seat == seat }
+                    } ?: target.requested_seat
+                    if (free == null) {
+                        AppToast.show(binding.root, "Kursi penuh", success = false)
+                    } else viewModel.memberSeat(roomId, target.id, free)
+                }
+            },
+            onMic = { target -> viewModel.memberMute(roomId, target.id, !target.muted) },
+            onChatMute = { target ->
+                viewModel.memberChatMute(roomId, target.id, !target.chat_muted)
+            },
+            onKick = { target, ban ->
+                viewModel.memberKick(roomId, target.id, ban)
+                signaling.send("kicked", JSONObject().put("user_id", target.id))
+            }).show(parentFragmentManager, "member-action")
     }
 
     private fun updateHostSpeaking(speakingId: Long?) {
@@ -402,6 +521,7 @@ import kotlin.random.Random
     override fun onDestroyView() {
         hostRingAnim?.cancel(); hostWaveAnim?.cancel(); miniWaveAnim?.cancel()
         shimmerAnim?.cancel(); micPulse?.cancel()
+        voice.stop()
         signaling.close()
         viewModel.leave(roomId)
         super.onDestroyView(); _binding = null

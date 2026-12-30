@@ -17,4 +17,14 @@ pub fn routes(route: &mut Router) {
     route.get("/api/gifts", handlers::gifts);
     route.post("/api/rooms/{id}/gifts", handlers::send_gift);
     route.get("/api/ice", handlers::ice);
+    route.get("/api/me/history", handlers::my_history);
+    route.post("/api/rooms/join-code", handlers::join_by_code);
+    route.post("/api/rooms/{id}/update", handlers::update_room);
+    route.post("/api/rooms/{id}/hand", handlers::raise_hand);
+    route.post("/api/rooms/{id}/mic", handlers::set_mic);
+    route.get("/api/rooms/{id}/ranking", handlers::ranking);
+    route.post("/api/rooms/{id}/members/seat", handlers::member_seat);
+    route.post("/api/rooms/{id}/members/mute", handlers::member_mute);
+    route.post("/api/rooms/{id}/members/chat-mute", handlers::member_chat_mute);
+    route.post("/api/rooms/{id}/members/kick", handlers::member_kick);
 }

@@ -46,7 +46,11 @@
             android:paddingTop="18dp" android:text="Room saya" android:textColor="@color/text" android:textSize="16sp" android:textStyle="bold"/>
         <TextView android:id="@+id/myRoomsEmpty" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="8dp" android:paddingBottom="32dp"
-            android:text="Room yang kamu buat akan tampil di Beranda dan Explore saat live."
+            android:text="Room yang kamu buat akan tampil di Beranda dan Explore saat live." android:visibility="gone"
             android:textColor="@color/muted" android:textSize="14sp" android:lineSpacingMultiplier="1.35"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:paddingTop="6dp" android:text="Riwayat gabung room" android:textColor="@color/text" android:textSize="16sp" android:textStyle="bold"/>
+        <LinearLayout android:id="@+id/historyList" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingBottom="36dp"/>
     </LinearLayout>
 </ScrollView>

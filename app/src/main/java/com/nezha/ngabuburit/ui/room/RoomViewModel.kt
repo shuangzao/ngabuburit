@@ -4,7 +4,9 @@ import androidx.lifecycle.viewModelScope
 import com.nezha.ngabuburit.data.Repository
 import com.nezha.ngabuburit.data.RoomCache
 import com.nezha.ngabuburit.data.model.ChatMessage
+import com.nezha.ngabuburit.data.model.IceResponse
 import com.nezha.ngabuburit.data.model.RoomDetailResponse
+import com.nezha.ngabuburit.data.model.UpdateRoomBody
 import com.nezha.ngabuburit.ui.common.UiState
 import com.nezha.ngabuburit.ui.common.userMessage
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +32,10 @@ import javax.inject.Inject
     val errors: SharedFlow<String> = _errors
     private val _turn = MutableStateFlow<Boolean?>(null)
     val turn: StateFlow<Boolean?> = _turn
+    private val _ice = MutableSharedFlow<IceResponse>(extraBufferCapacity = 1)
+    val ice: SharedFlow<IceResponse> = _ice
+    private val _notices = MutableSharedFlow<String>(extraBufferCapacity = 4)
+    val notices: SharedFlow<String> = _notices
     // State sesi room: mic, angkat tangan, siapa yang bicara.
     private val _micOn = MutableStateFlow(false)
     val micOn: StateFlow<Boolean> = _micOn
@@ -77,7 +83,7 @@ import javax.inject.Inject
     private fun loadIce() {
         viewModelScope.launch {
             runCatching { repo.ice() }
-                .onSuccess { _turn.value = it.turn_configured }
+                .onSuccess { _turn.value = it.turn_configured; _ice.tryEmit(it) }
                 .onFailure { _turn.value = false }
         }
     }
@@ -112,6 +118,40 @@ import javax.inject.Inject
                 }
         }
     }
+
+    private fun act(block: suspend () -> RoomDetailResponse, done: String) {
+        viewModelScope.launch {
+            runCatching { block() }
+                .onSuccess {
+                    _room.value = UiState.Success(it); cache.saveDetail(it)
+                    if (done.isNotBlank()) _notices.tryEmit(done)
+                }
+                .onFailure {
+                    Sentry.captureException(it)
+                    _errors.tryEmit(it.userMessage())
+                }
+        }
+    }
+
+    fun updateRoom(id: Long, body: UpdateRoomBody) =
+        act({ repo.updateRoom(id, body) }, "Pengaturan room disimpan")
+    fun closeRoom(id: Long) =
+        act({ repo.updateRoom(id, UpdateRoomBody(close = true)) }, "Room ditutup")
+    fun hand(id: Long, raised: Boolean, seat: Long? = null) =
+        act({ repo.hand(id, raised, seat) }, "")
+    fun mic(id: Long, muted: Boolean) = act({ repo.mic(id, muted) }, "")
+    fun memberSeat(id: Long, userId: Long, seat: Long?) =
+        act({ repo.memberSeat(id, userId, seat) },
+            if (seat != null) "Anggota naik ke kursi $seat" else "Anggota diturunkan")
+    fun memberMute(id: Long, userId: Long, muted: Boolean) =
+        act({ repo.memberMute(id, userId, muted) },
+            if (muted) "Mic anggota dibisukan" else "Mic anggota dihidupkan")
+    fun memberChatMute(id: Long, userId: Long, muted: Boolean) =
+        act({ repo.memberChatMute(id, userId, muted) },
+            if (muted) "Chat anggota dibisukan" else "Bisu chat dibuka")
+    fun memberKick(id: Long, userId: Long, ban: Boolean) =
+        act({ repo.memberKick(id, userId, ban) },
+            if (ban) "Anggota dikeluarkan dan dilarang gabung" else "Anggota dikeluarkan")
 
     fun leave(id: Long) {
         pollJob?.cancel(); joinedId = null

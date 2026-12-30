@@ -12,6 +12,13 @@ pub struct Room {
     pub description: String,
     #[default]
     pub is_live: bool,
+    #[default]
+    pub locked: bool,
+    #[default]
+    pub slow_mode_seconds: i64,
+    #[default]
+    pub recording: bool,
+    pub invite_code: Option<String>,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     #[belongs_to(foreign_key = "host_id")]

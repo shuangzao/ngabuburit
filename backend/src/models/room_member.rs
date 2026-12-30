@@ -11,6 +11,13 @@ pub struct RoomMember {
     pub seat: Option<i64>,
     #[default]
     pub muted: bool,
+    #[default]
+    pub hand_raised: bool,
+    pub requested_seat: Option<i64>,
+    #[default]
+    pub chat_muted: bool,
+    #[default]
+    pub banned: bool,
     pub created_at: Timestamp,
     pub updated_at: Timestamp,
     #[belongs_to]

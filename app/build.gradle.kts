@@ -4,7 +4,7 @@ android {
     compileSdk = 35
     defaultConfig {
         applicationId = "com.nezha.ngabuburit"
-        minSdk = 26; targetSdk = 35; versionCode = 8; versionName = "0.1.7"
+        minSdk = 26; targetSdk = 35; versionCode = 9; versionName = "0.1.8"
         ndk { abiFilters += listOf("armeabi-v7a", "arm64-v8a") }
         buildConfigField("String", "API_BASE", "\"http://109.123.235.168:30043/ngabuburit/\"")
         buildConfigField("String", "WS_URL", "\"ws://109.123.235.168:30043/ngabuburit-ws\"")
@@ -45,6 +45,6 @@ dependencies {
     implementation(libs.retrofit); implementation(libs.retrofit.gson); implementation(libs.okhttp)
     implementation(libs.sentry.android.core); implementation(libs.gson); implementation(libs.androidx.transition)
     implementation(libs.androidx.credentials); implementation(libs.androidx.credentials.play.services)
-    implementation(libs.googleid)
+    implementation(libs.googleid); implementation(libs.webrtc.android)
     testImplementation(libs.junit)
 }

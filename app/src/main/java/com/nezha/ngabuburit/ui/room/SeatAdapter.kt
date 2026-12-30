@@ -21,8 +21,11 @@ class SeatAdapter(private val onSeatClick: (Member?, Int) -> Unit = { _, _ -> })
     fun submit(members: List<Member>, hostId: Long) {
         this.hostId = hostId
         val host = members.firstOrNull { it.id == hostId }
-        val speakers = members.filter { it.id != hostId && it.seat != null }.sortedBy { it.seat }
-        slots = List(SEATS) { i -> if (i == 0) host else speakers.getOrNull(i - 1) }
+        // Kursi backend 1-9 dipetakan persis ke slot 1-9, host slot 0.
+        slots = List(SEATS) { i ->
+            if (i == 0) host
+            else members.firstOrNull { it.id != hostId && it.seat == i.toLong() }
+        }
         notifyDataSetChanged()
     }
     fun setSpeaking(id: Long?) {
@@ -48,7 +51,7 @@ class SeatAdapter(private val onSeatClick: (Member?, Int) -> Unit = { _, _ -> })
                 emptyIcon.isVisible = false; micBadge.isVisible = true
                 avatar.text = member.name.take(1).uppercase()
                 avatar.background = AvatarColors.background(member.id)
-                name.text = if (member.id == hostId) "${member.name} · Host" else member.name
+                name.text = when { member.id == hostId -> "${member.name} · Host"; member.hand_raised -> "${member.name} · tangan"; else -> member.name }
                 micBadge.setBackgroundResource(
                     if (member.muted) R.drawable.bg_badge_off else R.drawable.bg_control_active)
                 micIcon.setImageResource(

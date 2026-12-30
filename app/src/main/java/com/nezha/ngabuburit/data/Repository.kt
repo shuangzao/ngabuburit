@@ -29,5 +29,19 @@ import javax.inject.Singleton
     suspend fun sendGift(roomId: Long, giftId: Long): User =
         api.sendGift(roomId, GiftBody(giftId)).user
     suspend fun ice(): IceResponse = api.ice()
+    suspend fun updateRoom(id: Long, body: UpdateRoomBody) = api.updateRoom(id, body)
+    suspend fun hand(id: Long, raised: Boolean, seat: Long? = null) = api.hand(id, HandBody(raised, seat))
+    suspend fun mic(id: Long, muted: Boolean) = api.mic(id, MicBody(muted))
+    suspend fun ranking(id: Long) = api.ranking(id).ranking
+    suspend fun memberSeat(id: Long, userId: Long, seat: Long?) =
+        api.memberSeat(id, MemberActionBody(userId, seat = seat))
+    suspend fun memberMute(id: Long, userId: Long, muted: Boolean) =
+        api.memberMute(id, MemberActionBody(userId, muted = muted))
+    suspend fun memberChatMute(id: Long, userId: Long, muted: Boolean) =
+        api.memberChatMute(id, MemberActionBody(userId, muted = muted))
+    suspend fun memberKick(id: Long, userId: Long, ban: Boolean) =
+        api.memberKick(id, MemberActionBody(userId, ban = ban))
+    suspend fun history() = api.history().history
+    suspend fun joinByCode(code: String) = api.joinByCode(JoinBody(code))
     suspend fun logout() = session.clear()
 }

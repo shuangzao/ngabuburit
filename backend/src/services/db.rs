@@ -102,6 +102,37 @@ pub fn init() {
     for column in ["google_sub", "email"] {
         let _ = c.execute(&format!("ALTER TABLE users ADD COLUMN {column} TEXT"), []);
     }
+    // Host controls (v0.1.8): idempotent column/table additions so the
+    // live VPS database upgrades in place without losing rooms/users.
+    for (table, column, decl) in [
+        ("rooms", "locked", "INTEGER NOT NULL DEFAULT 0"),
+        ("rooms", "slow_mode_seconds", "INTEGER NOT NULL DEFAULT 0"),
+        ("rooms", "recording", "INTEGER NOT NULL DEFAULT 0"),
+        ("rooms", "invite_code", "TEXT"),
+        ("room_members", "hand_raised", "INTEGER NOT NULL DEFAULT 0"),
+        ("room_members", "requested_seat", "INTEGER"),
+        ("room_members", "chat_muted", "INTEGER NOT NULL DEFAULT 0"),
+        ("room_members", "banned", "INTEGER NOT NULL DEFAULT 0"),
+        ("gift_events", "to_user_id", "INTEGER"),
+    ] {
+        let _ = c.execute(&format!("ALTER TABLE {table} ADD COLUMN {column} {decl}"), []);
+    }
+    let _ = c.execute_batch(
+        "CREATE TABLE IF NOT EXISTS join_history(
+           id INTEGER PRIMARY KEY AUTOINCREMENT,
+           user_id INTEGER NOT NULL REFERENCES users(id),
+           room_id INTEGER NOT NULL REFERENCES rooms(id),
+           joined_at TEXT NOT NULL DEFAULT (datetime('now')),
+           left_at TEXT,
+           created_at TEXT, updated_at TEXT);
+         CREATE TABLE IF NOT EXISTS recordings(
+           id INTEGER PRIMARY KEY AUTOINCREMENT,
+           room_id INTEGER NOT NULL REFERENCES rooms(id),
+           started_by INTEGER NOT NULL REFERENCES users(id),
+           status TEXT NOT NULL DEFAULT 'recording',
+           started_at TEXT NOT NULL DEFAULT (datetime('now')),
+           ended_at TEXT, created_at TEXT, updated_at TEXT);",
+    );
 }
 
 pub fn user_by_token(token: &str) -> Option<serde_json::Value> {
