@@ -53,6 +53,12 @@ import kotlinx.coroutines.launch
             viewModel.load()
             AppToast.show(it, "Memuat ulang room")
         }
+        binding.inviteCode.setOnClickListener {
+            Anim.press(it)
+            InviteCodeSheet.newInstance { id ->
+                (activity as? MainActivity)?.openRoom(id)
+            }.show(parentFragmentManager, "invite-code")
+        }
         binding.tabAll.setOnClickListener { selectTab(live = false) }
         binding.tabLive.setOnClickListener { selectTab(live = true) }
         selectTab(live = false, animate = false)
